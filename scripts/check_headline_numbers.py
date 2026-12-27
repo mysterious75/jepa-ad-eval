@@ -6,6 +6,7 @@ infer a source from a matching number in an unrelated artifact.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,7 +50,15 @@ CASES = (
 
 
 def run_checks(root: Path = ROOT) -> list[tuple[str, str, str, str, str]]:
-    paper = (root / "paper_icphm" / "main.tex").read_text(encoding="utf-8")
+    paper_path = root / "paper_icphm" / "main.tex"
+    if not paper_path.exists():
+        print(
+            "WARNING: paper_icphm/main.tex is absent (manuscript kept private); "
+            "skipping headline-number checks that require the paper.",
+            file=sys.stderr,
+        )
+        return []
+    paper = paper_path.read_text(encoding="utf-8")
     rows = []
     for label, path, keys, printed in CASES:
         obj = json.loads((root / path).read_text(encoding="utf-8"))
@@ -66,4 +75,7 @@ def run_checks(root: Path = ROOT) -> list[tuple[str, str, str, str, str]]:
 
 if __name__ == "__main__":
     verified = run_checks()
-    print(f"{len(verified)} explicit headline-key checks passed; remaining paper numbers NOT checked by this script")
+    if verified:
+        print(f"{len(verified)} explicit headline-key checks passed; remaining paper numbers NOT checked by this script")
+    else:
+        print("0 explicit headline checks run (paper_icphm/main.tex absent); skipped cleanly")

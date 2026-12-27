@@ -10,7 +10,7 @@ file) and in docs/AUDIT2_LOG.md.
 |---|---|---|---|
 | 1 | JEPA beats LSTM-AE, PCA-kNN, iForest, Mahalanobis on C-MAPSS | night3_analysis.json, night3_references.json | supported (FD002/FD004, CIs exclude 0) |
 | 2 | JEPA beats the random-init encoder on C-MAPSS | night5_fairness.json; replication: FD002 +0.087 [0.055,0.118], FD004 -0.033 [-0.089,0.020] | dataset-dependent: supported on FD002, refuted on FD004 |
-| 3 | JEPA beats raw-window kNN on multi-regime C-MAPSS | night5_fairness.json fresh folds | supported (FD002/FD004 fresh folds) |
+| 3 | JEPA beats raw-window kNN on multi-regime C-MAPSS | `infofair_pooled.json`: FD002 JEPA 0.8469 vs raw 0.7464; FD004 JEPA 0.8021 vs raw 0.8138 | dataset-dependent: supported FD002, refuted FD004 |
 | 4 | JEPA beats baselines on single-regime holdouts | night5_fairness.json (FD001/FD003) | contradicted point estimate, CIs span 0 |
 | 5 | Bank/k selection helps every method | audit_bank_variance.json | partially supported (JEPA gains most in absolute terms) |
 | 6 | Training damages embedding geometry on multi-regime data | night5_trace, night3_geometry, replication probe | correlational; causal probe inconsistent -> not supported |
@@ -50,3 +50,13 @@ file) and in docs/AUDIT2_LOG.md.
 
 Rule: rows 9-11 may only appear in related work as "reported by", never as our
 evidence.
+
+Label/positioning note (2026-12-27): `README.md` and the table generator use the
+strict C-MAPSS clear-mask headline labels (RUL<60 anomaly, RUL>125 healthy;
+60-125 excluded). Relaxed labels (RUL<40 anomaly, RUL>=80 healthy) remain a
+secondary sensitivity in `fair_summary*.json` and are not mixed into the README
+headline table. External gauntlet AUROCs use the life-fraction proxy `f > 0.5`
+(not physical fault onset); `scripts/gauntlet.py --label-mode stored` exposes
+the stored-label ablation for inputs that carry `y` (battery/milling/synthetic).
+Oracle `self` is excluded from deployable claims; `selfN` is the deployable
+first-N reference variant.

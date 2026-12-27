@@ -1,0 +1,21 @@
+{
+ "auroc_test": 0.840600219592534,
+ "threshold_val_q995": 37.017437993607345,
+ "latency_ms_per_1k_windows": 52.446334108520134,
+ "val_scoring_s": 0.18471619999036193,
+ "memory_bank_kb": 1562.5,
+ "alerts_raw": {
+  "engines": 40,
+  "detected": 3,
+  "false_alarms_per_engine": 0.0,
+  "detection_delay_median": 59.0,
+  "detection_delay_mean": 58.333333333333336
+ },
+ "alerts_verified": {
+  "engines": 40,
+  "detected": 1,
+  "false_alarms_per_engine": 0.0,
+  "detection_delay_median": 59.0,
+  "detection_delay_mean": 59.0
+ }
+}

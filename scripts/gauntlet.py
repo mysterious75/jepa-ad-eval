@@ -3,10 +3,20 @@
 Same folds, same bank/k grid and same val-only selection for every method.
 Input npz: x (n, d) features, w (n, c) context, unit, t (order), y (anomaly), f (life frac).
 
+Labels: the default headline mode is the life-fraction proxy y = (f > 0.5),
+which marks the latter half of each unit's life; it is NOT physical fault onset.
+The aux adapter (`scripts/aux_adapters.py`) separately stores battery y=(f>0.5)
+and milling y=(VB > 0.5*max VB), but the gauntlet default ignores the stored y
+column so historical numbers remain unchanged. Use `--label-mode stored` to
+run the explicit stored-label ablation where the input npz has an `y` array
+(battery/milling/synthetic; not the bearing files).
+
+Usage:
+  python scripts/gauntlet.py data/external/bearings_pronostia.npz
+  python scripts/gauntlet.py data/external/battery_aux.npz --label-mode stored
+
 Methods: raw kNN, per-regime residual kNN, per-regime z-score kNN, PCA kNN,
 MiniRocket kNN, random-init encoder x5, per-unit self-baseline.
-
-Usage: python scripts/gauntlet.py data/external/bearings_pronostia.npz
 """
 from __future__ import annotations
 
@@ -83,17 +93,30 @@ def self_scores(x, unit, n_first):
 
 def windows_of(d, uids, ctx_len):
     out = []
+    labels = d.get("y")
     for u in uids:
         idx = np.flatnonzero(d["unit"] == u)
         idx = idx[np.argsort(d["t"][idx])]
         x, w, f = d["x"][idx], d["w"][idx], d["f"][idx]
+        y = labels[idx] if labels is not None else None
         stride = max(STRIDE, int(np.ceil(len(x) / CAP_PER_UNIT)))
         for e in range(ctx_len, len(x) + 1, stride):
-            out.append({"ctx": x[e - ctx_len:e], "w": w[e - 1], "f": f[e - 1], "unit": int(u)})
+            out.append({"ctx": x[e - ctx_len:e], "w": w[e - 1], "f": f[e - 1],
+                        "unit": int(u), "label": int(y[e - 1]) if y is not None else None})
     return out
 
 
 def main() -> None:
+    label_mode = "life_fraction"
+    if "--label-mode" in sys.argv:
+        i = sys.argv.index("--label-mode")
+        if i + 1 >= len(sys.argv):
+            raise SystemExit("--label-mode requires life_fraction or stored")
+        label_mode = sys.argv[i + 1]
+        if label_mode not in ("life_fraction", "stored"):
+            raise SystemExit("--label-mode must be life_fraction or stored")
+    if "--stored-labels" in sys.argv:
+        label_mode = "stored"
     path = Path(sys.argv[1])
     d = dict(np.load(path, allow_pickle=True))
     if "x" not in d:
@@ -137,7 +160,7 @@ def main() -> None:
                 continue
             rest = [u for u in uids if u not in test_u]
             folds.append((rest[1:], [rest[0]], test_u))
-    print(f"{path.name}: units={len(uids)} feats={n_feat} ctx={n_ctx} folds={len(folds)}")
+    print(f"{path.name}: units={len(uids)} feats={n_feat} ctx={n_ctx} folds={len(folds)} label_mode={label_mode}")
 
     torch.manual_seed(0)
     encs = [Encoder1D(in_features=n_feat, embed_dim=64, patch_size=4, depth=2, nhead=4) for _ in range(5)]
@@ -169,10 +192,18 @@ def main() -> None:
             x = np.clip((ctx.mean(1) - mu) / sd, -1e4, 1e4)
             ww = np.stack([w["w"] for w in win])
             rg = km.predict(ww)
-            p = {"x": x, "w": ww, "reg": rg,
-                 "y": (np.array([w["f"] for w in win]) > 0.5).astype(int),
-                 "unit": np.array([w["unit"] for w in win]),
-                 "f": np.array([w["f"] for w in win])}
+            if label_mode == "stored":
+                if any(w.get("label") is None for w in win):
+                    raise SystemExit("--label-mode stored requires an input npz with an `y` array")
+                p = {"x": x, "w": ww, "reg": rg,
+                     "y": np.array([w["label"] for w in win]).astype(int),
+                     "unit": np.array([w["unit"] for w in win]),
+                     "f": np.array([w["f"] for w in win])}
+            else:
+                p = {"x": x, "w": ww, "reg": rg,
+                     "y": (np.array([w["f"] for w in win]) > 0.5).astype(int),
+                     "unit": np.array([w["unit"] for w in win]),
+                     "f": np.array([w["f"] for w in win])}
             p["res"] = x - reg_mean[rg]
             p["zs"] = (x - reg_mean[rg]) / reg_sd[rg]
             p["pca"] = pca.transform(x)

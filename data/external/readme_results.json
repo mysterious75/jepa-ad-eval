@@ -1,0 +1,633 @@
+{
+  "comparison_rows": [
+    {
+      "dataset": "C-MAPSS FD002",
+      "healthy_mean_or_selfn": 0.9266356869660359,
+      "isolation_forest": 0.5137924074217841,
+      "jepa": 0.8468789672153207,
+      "label_rule": "strict clear mask (anomaly RUL<60; healthy RUL>125; ambiguous excluded)",
+      "lstm_ae": 0.49379484733882684,
+      "physics_residual": 0.9235149848437043,
+      "random_encoder": 0.7600759735438228,
+      "sources": {
+        "healthy_mean_or_selfn": "data/external/review_recompute.json",
+        "isolation_forest": "data/processed_fd002/night3/night3_references.json",
+        "jepa": "data/processed_fd002/audit2/infofair_pooled.json",
+        "lstm_ae": "data/processed_fd002/fair_summary.json",
+        "physics_residual": "data/processed_fd002/physics/physics_pooled.json",
+        "random_encoder": "data/processed_fd002/audit2/infofair_pooled.json"
+      }
+    },
+    {
+      "dataset": "C-MAPSS FD004",
+      "healthy_mean_or_selfn": 0.956551584478976,
+      "isolation_forest": 0.5114665143623356,
+      "jepa": 0.8021218738831573,
+      "label_rule": "strict clear mask (anomaly RUL<60; healthy RUL>125; ambiguous excluded)",
+      "lstm_ae": 0.476025254134022,
+      "physics_residual": 0.9636136726080756,
+      "random_encoder": 0.835410228622321,
+      "sources": {
+        "healthy_mean_or_selfn": "data/external/review_recompute.json",
+        "isolation_forest": "data/processed_fd004/night3/night3_references.json",
+        "jepa": "data/processed_fd002/audit2/infofair_pooled.json",
+        "lstm_ae": "data/processed_fd004/fair_summary_fd004.json",
+        "physics_residual": "data/processed_fd004/physics/physics_pooled.json",
+        "random_encoder": "data/processed_fd002/audit2/infofair_pooled.json"
+      }
+    },
+    {
+      "dataset": "N-CMAPSS DS02-006",
+      "healthy_mean_or_selfn": null,
+      "isolation_forest": null,
+      "jepa": null,
+      "label_rule": "per-fold RUL<min(60,0.25*max train RUL); train-only thresholds",
+      "lstm_ae": null,
+      "physics_residual": 0.941061106686909,
+      "random_encoder": 0.9579612494494798,
+      "sources": {
+        "raw": "data/audit2/ncmapss_ds02_006.json"
+      }
+    },
+    {
+      "dataset": "XJTU-SY",
+      "healthy_mean_or_selfn": 0.8677466863033874,
+      "isolation_forest": 0.7017673048600883,
+      "jepa": 0.700441826215022,
+      "label_rule": "life-fraction proxy f>0.5 (not physical fault onset)",
+      "lstm_ae": 0.6338733431516936,
+      "physics_residual": 0.6974963181148748,
+      "random_encoder": 0.7687776141384389,
+      "sources": {
+        "gauntlet": "data/external/bearings_xjtu_gauntlet.json",
+        "jepa": "data/external/bearings_xjtu_jepa.json"
+      }
+    },
+    {
+      "dataset": "XJTU-SY-10",
+      "healthy_mean_or_selfn": 0.7274626865671641,
+      "isolation_forest": 0.5938805970149255,
+      "jepa": null,
+      "label_rule": "life-fraction proxy f>0.5 (not physical fault onset)",
+      "lstm_ae": 0.7200000000000001,
+      "physics_residual": 0.7008955223880597,
+      "random_encoder": 0.7197014925373135,
+      "sources": {
+        "gauntlet": "data/external/bearings_xjtu10_gauntlet.json",
+        "jepa": null
+      }
+    },
+    {
+      "dataset": "PRONOSTIA-7",
+      "healthy_mean_or_selfn": 0.846164272160477,
+      "isolation_forest": 0.8011831972932543,
+      "jepa": 0.7960352599821291,
+      "label_rule": "life-fraction proxy f>0.5 (not physical fault onset)",
+      "lstm_ae": 0.7527684909089083,
+      "physics_residual": 0.7608154372860256,
+      "random_encoder": 0.77184924148871,
+      "sources": {
+        "gauntlet": "data/external/bearings_pronostia_gauntlet.json",
+        "jepa": "data/external/bearings_pronostia_jepa.json"
+      }
+    },
+    {
+      "dataset": "PRONOSTIA-full",
+      "healthy_mean_or_selfn": 0.7064886882339118,
+      "isolation_forest": 0.7753393173774646,
+      "jepa": 0.6401099487997494,
+      "label_rule": "life-fraction proxy f>0.5 (not physical fault onset)",
+      "lstm_ae": 0.6943580029765931,
+      "physics_residual": 0.7297264097871523,
+      "random_encoder": 0.7218914896495738,
+      "sources": {
+        "gauntlet": "data/external/bearings_pronostia_full_gauntlet.json",
+        "jepa": "data/external/bearings_pronostia_full_jepa.json"
+      }
+    },
+    {
+      "dataset": "Battery",
+      "healthy_mean_or_selfn": 0.7249918752031199,
+      "isolation_forest": 0.5239356516087098,
+      "jepa": 0.5253493662658434,
+      "label_rule": "life-fraction proxy f>0.5 (not physical fault onset)",
+      "lstm_ae": 0.413747156321092,
+      "physics_residual": 0.5726681832954176,
+      "random_encoder": 0.7077998050048748,
+      "sources": {
+        "gauntlet": "data/external/battery_aux_gauntlet.json",
+        "jepa": "data/external/battery_aux_jepa.json"
+      }
+    },
+    {
+      "dataset": "Milling",
+      "healthy_mean_or_selfn": 0.611111111111111,
+      "isolation_forest": 0.4487179487179487,
+      "jepa": 0.6752136752136753,
+      "label_rule": "life-fraction proxy f>0.5 (not physical fault onset)",
+      "lstm_ae": 0.7094017094017093,
+      "physics_residual": 0.5897435897435896,
+      "random_encoder": 0.7777777777777777,
+      "sources": {
+        "gauntlet": "data/external/milling_aux_gauntlet.json",
+        "jepa": "data/external/milling_aux_jepa.json"
+      }
+    },
+    {
+      "dataset": "SMD (raw/EDMD detail)",
+      "healthy_mean_or_selfn": null,
+      "isolation_forest": null,
+      "jepa": null,
+      "label_rule": "provided test_label; 100-cycle windows, stride 50",
+      "lstm_ae": null,
+      "physics_residual": 0.7192509699171961,
+      "random_encoder": null,
+      "sources": {
+        "edmd": 0.6092263703205028,
+        "raw": 0.7254970689776169,
+        "smd": "data/processed/audit2/smd.json"
+      }
+    }
+  ],
+  "cost": {
+    "inference": {
+      "distance_demo": {
+        "auroc_test": 0.840600219592534,
+        "latency_ms_per_1k_windows": 52.446334108520134,
+        "memory_bank_kb": 1562.5
+      },
+      "jepa_inference_latency_artifact": false,
+      "residual_bench": {
+        "latency_ms_max": 39.722500019706786,
+        "latency_ms_mean": 35.01485000306275,
+        "latency_ms_min": 29.52690000529401,
+        "latency_ms_std": 3.0697345334158017,
+        "peak_mb": 10.877968,
+        "runs": 10,
+        "windows": 4209
+      },
+      "st7_bench_ms_per_1k": {
+        "max": 52.446334108520134,
+        "mean": 43.82423201984814,
+        "min": 39.67638051336125,
+        "std": 4.061242195266479
+      }
+    },
+    "parameter_counts": {
+      "jepa_fd001": {
+        "config": "configs/jepa_fd001.yaml",
+        "in_features": 14,
+        "total": 12144131,
+        "trainable": 7390467
+      },
+      "jepa_fd002": {
+        "config": "configs/jepa_fd002.yaml",
+        "in_features": 20,
+        "total": 12156419,
+        "trainable": 7396611
+      },
+      "lstm_ae_fair": {
+        "in_features": 20,
+        "source": "src/models/baselines.py:LSTMDecoder",
+        "total": 127348
+      },
+      "lstm_ae_gauntlet": {
+        "in_features_14": 4462,
+        "in_features_18": 4786,
+        "in_features_20": 4948
+      }
+    },
+    "training": {
+      "fd002_jepa_minutes_per_seed": {
+        "mean": 18.13558785835902,
+        "std": 0.39029546867391485,
+        "values": [
+          17.925305060545604,
+          18.224626410007478,
+          18.717548676331837,
+          17.66819875240326,
+          18.142260392506916
+        ]
+      },
+      "fd002_lstm_ae_minutes_per_seed": {
+        "mean": 3.5378249136606854,
+        "std": 0.24117240287124928,
+        "values": [
+          3.338351134459178,
+          3.319845672448476,
+          3.4359421650568645,
+          3.7898488958676655,
+          3.8051367004712424
+        ]
+      },
+      "fd004_aggregate_stored": false
+    }
+  },
+  "framing": "honest negative/methodological benchmark; no model superiority claimed",
+  "generated_by": "scripts/generate_readme_table.py",
+  "key_stats": {
+    "cmapss_residual_vs_healthy_mean": {
+      "fd002": {
+        "ci95": [
+          -0.010942100040161348,
+          0.004360419247738573
+        ],
+        "frac_positive": 0.2175,
+        "mean_diff": -0.003094508040020501,
+        "n_valid": 2000
+      },
+      "fd004": {
+        "ci95": [
+          0.0025730804353217727,
+          0.011641691037127323
+        ],
+        "frac_positive": 0.9975,
+        "mean_diff": 0.007016056383079036,
+        "n_valid": 2000
+      }
+    },
+    "cmapss_residual_vs_jepa": {
+      "fd002": {
+        "ci95": [
+          0.029650625347609042,
+          0.12923765731733006
+        ],
+        "frac_positive": 0.9995,
+        "mean_diff": 0.07763759208406702,
+        "n_valid": 2000
+      },
+      "fd004": {
+        "ci95": [
+          0.11152873995467275,
+          0.21245654531777686
+        ],
+        "frac_positive": 1.0,
+        "mean_diff": 0.16057704449768181,
+        "n_valid": 2000
+      }
+    },
+    "fair_5seed": {
+      "fd002": {
+        "jepa_best_mode_strict": {
+          "mean": 0.7820533010968537,
+          "std": 0.03542773044768697,
+          "values": [
+            0.7413432852373928,
+            0.7635775838166956,
+            0.7790122772189382,
+            0.8363669635232402,
+            0.7899663956880012
+          ]
+        },
+        "jepa_target_knn5_strict": {
+          "mean": 0.7995874322091231,
+          "std": 0.021884631393509144,
+          "values": [
+            0.7927290472123947,
+            0.7998624774030411,
+            0.7790122772189382,
+            0.8363669635232402,
+            0.7899663956880012
+          ]
+        },
+        "jepa_target_surprise_strict": {
+          "mean": 0.7463810484988965,
+          "std": 0.026775949859519598,
+          "values": [
+            0.7413432852373928,
+            0.7635775838166956,
+            0.7371166834873069,
+            0.7799815897168587,
+            0.7098861002362284
+          ]
+        },
+        "lstm_ae_strict": {
+          "mean": 0.49379484733882684,
+          "std": 0.032151395128526876,
+          "values": [
+            0.5245134029079375,
+            0.495983563831557,
+            0.44025530404693514,
+            0.5114287932392116,
+            0.49679317266849293
+          ]
+        },
+        "paired_p_best_vs_lstm": 0.00018682021851693244
+      },
+      "fd004": {
+        "jepa_target_knn5_strict": {
+          "mean": 0.7886097437172477,
+          "std": 0.08158083042060678,
+          "values": [
+            0.662303009890514,
+            0.8520263598761759,
+            0.7504787974736333,
+            0.8458311852650326,
+            0.8324093660808828
+          ]
+        },
+        "jepa_target_surprise_strict": {
+          "mean": 0.8573081851133109,
+          "std": 0.04836086870938887,
+          "values": [
+            0.7993359986591289,
+            0.9013653373665385,
+            0.8201191055880492,
+            0.9089796271774264,
+            0.8567408567754111
+          ]
+        },
+        "lstm_ae_strict": {
+          "mean": 0.476025254134022,
+          "std": 0.0038354682898314916,
+          "values": [
+            0.4751045172585538,
+            0.47055762926340255,
+            0.4776895470031767,
+            0.4810492714573157,
+            0.47572530568766125
+          ]
+        },
+        "paired_p_target_knn5_vs_lstm": 0.0010263573090045488,
+        "training_minutes_aggregate_stored": false
+      }
+    },
+    "if_in_cheap": {
+      "pronostia_full_if": 0.7753393173774646,
+      "pronostia_full_pca": 0.7296249350205442
+    },
+    "jepa_vs_random_external": {
+      "battery_aux": {
+        "ci": [
+          -0.26674121392520656,
+          -0.08895923024382188
+        ],
+        "jepa_minus_rnd": -0.18245043873903144,
+        "n_valid": 2000
+      },
+      "bearings_pronostia": {
+        "ci": [
+          -0.013011938081910035,
+          0.06325863678804866
+        ],
+        "jepa_minus_rnd": 0.02418601849341906,
+        "n_valid": 2000
+      },
+      "bearings_xjtu": {
+        "ci": [
+          -0.15691056910569112,
+          -0.024561403508771895
+        ],
+        "jepa_minus_rnd": -0.06833578792341688,
+        "n_valid": 2000
+      },
+      "milling_aux": {
+        "ci": [
+          -0.2749999999999999,
+          0.07142857142857151
+        ],
+        "jepa_minus_rnd": -0.10256410256410242,
+        "n_valid": 2000
+      }
+    },
+    "ncmapss_paired": {
+      "res_minus_raw": {
+        "hi": -0.0030623419743819684,
+        "lo": -0.0041909652970211625,
+        "point": -0.003576387582220967
+      },
+      "res_minus_rnd": {
+        "hi": -0.01078096655697777,
+        "lo": -0.025006002944077777,
+        "point": -0.017283248980763596
+      }
+    }
+  },
+  "meta_deployable": {
+    "nonnested_excl_selfn_all": {
+      "I2": 96.97812493503584,
+      "ci": [
+        -0.06706284427741645,
+        0.06861546747986381
+      ],
+      "k": 7,
+      "pooled": 0.0007763116012236878
+    },
+    "nonnested_excl_selfn_noncmapss": {
+      "I2": 78.39901694787395,
+      "ci": [
+        -0.08577299643485246,
+        -0.007676107839688057
+      ],
+      "k": 5,
+      "pooled": -0.04672455213727026
+    },
+    "nonnested_incl_selfn_all": {
+      "I2": 97.35317807282219,
+      "ci": [
+        -0.08580127085052378,
+        0.05721309670824079
+      ],
+      "k": 7,
+      "pooled": -0.01429408707114149
+    },
+    "nonnested_incl_selfn_noncmapss": {
+      "I2": 90.61502164466877,
+      "ci": [
+        -0.13268471394791814,
+        -0.020723430800934528
+      ],
+      "k": 5,
+      "pooled": -0.07670407237442634
+    }
+  },
+  "rows": [
+    {
+      "artifact": "data/processed_fd002/audit2/infofair_pooled.json + cmapss_fold_aucs.json",
+      "best_cheap": "rndenc__plain",
+      "best_cheap_auroc": 0.7600759735438228,
+      "best_cheap_label": "random encoder (plain)",
+      "dataset": "C-MAPSS FD002",
+      "margin": 0.16343901129988148,
+      "uncertainty": {
+        "mean": 0.93565056808645,
+        "n_folds": 5,
+        "std": 0.004421479754034022,
+        "type": "fold_mean_std"
+      },
+      "winner": "physics__1b_regmean",
+      "winner_auroc": 0.9235149848437043,
+      "winner_label": "residual 1b_regmean"
+    },
+    {
+      "artifact": "data/processed_fd002/audit2/infofair_pooled.json + cmapss_fold_aucs.json",
+      "best_cheap": "rndenc__ops_concat",
+      "best_cheap_auroc": 0.8354425585605729,
+      "best_cheap_label": "random encoder (ops concat)",
+      "dataset": "C-MAPSS FD004",
+      "margin": 0.1281711140475026,
+      "uncertainty": {
+        "mean": 0.9646240653532612,
+        "n_folds": 5,
+        "std": 0.007619701449806725,
+        "type": "fold_mean_std"
+      },
+      "winner": "physics__1b_regmean",
+      "winner_auroc": 0.9636136726080755,
+      "winner_label": "residual 1b_regmean"
+    },
+    {
+      "artifact": "data/audit2/ncmapss_ds02_006.json",
+      "best_cheap": "rnd",
+      "best_cheap_auroc": 0.9579612494494798,
+      "best_cheap_label": "random encoder",
+      "dataset": "N-CMAPSS DS02-006",
+      "margin": 0.0,
+      "uncertainty": {
+        "note": "no absolute test CI stored",
+        "type": "none"
+      },
+      "winner": "rnd",
+      "winner_auroc": 0.9579612494494798,
+      "winner_label": "random encoder"
+    },
+    {
+      "artifact": "data/external/bearings_xjtu_gauntlet.json",
+      "best_cheap": "selfN",
+      "best_cheap_auroc": 0.8677466863033874,
+      "best_cheap_label": "first-N self-reference",
+      "dataset": "XJTU-SY",
+      "margin": 0.0,
+      "uncertainty": {
+        "ci": [
+          0.7923261405077494,
+          0.9590946796338672
+        ],
+        "type": "bootstrap_ci"
+      },
+      "winner": "selfN",
+      "winner_auroc": 0.8677466863033874,
+      "winner_label": "first-N self-reference"
+    },
+    {
+      "artifact": "data/external/bearings_xjtu10_gauntlet.json",
+      "best_cheap": "selfN",
+      "best_cheap_auroc": 0.7274626865671641,
+      "best_cheap_label": "first-N self-reference",
+      "dataset": "XJTU-SY-10",
+      "margin": 0.0,
+      "uncertainty": {
+        "ci": [
+          0.6299624717387876,
+          0.8557599274649619
+        ],
+        "type": "bootstrap_ci"
+      },
+      "winner": "selfN",
+      "winner_auroc": 0.7274626865671641,
+      "winner_label": "first-N self-reference"
+    },
+    {
+      "artifact": "data/external/bearings_pronostia_gauntlet.json",
+      "best_cheap": "selfN",
+      "best_cheap_auroc": 0.846164272160477,
+      "best_cheap_label": "first-N self-reference",
+      "dataset": "PRONOSTIA-7",
+      "margin": 0.0,
+      "uncertainty": {
+        "ci": [
+          0.768024771010636,
+          0.9355650782073102
+        ],
+        "type": "bootstrap_ci"
+      },
+      "winner": "selfN",
+      "winner_auroc": 0.846164272160477,
+      "winner_label": "first-N self-reference"
+    },
+    {
+      "artifact": "data/external/bearings_pronostia_full_gauntlet.json",
+      "best_cheap": "pca",
+      "best_cheap_auroc": 0.7296249350205442,
+      "best_cheap_label": "PCA",
+      "dataset": "PRONOSTIA-full",
+      "margin": 0.04571438235692049,
+      "uncertainty": {
+        "ci": [
+          0.6550096871433204,
+          0.872117110250922
+        ],
+        "type": "bootstrap_ci"
+      },
+      "winner": "if",
+      "winner_auroc": 0.7753393173774646,
+      "winner_label": "isolation forest"
+    },
+    {
+      "artifact": "data/external/battery_aux_gauntlet.json",
+      "best_cheap": "selfN",
+      "best_cheap_auroc": 0.7249918752031199,
+      "best_cheap_label": "first-N self-reference",
+      "dataset": "Battery",
+      "margin": 0.0,
+      "uncertainty": {
+        "ci": [
+          0.6644102676000576,
+          0.7894663502235115
+        ],
+        "type": "bootstrap_ci"
+      },
+      "winner": "selfN",
+      "winner_auroc": 0.7249918752031199,
+      "winner_label": "first-N self-reference"
+    },
+    {
+      "artifact": "data/external/milling_aux_gauntlet.json",
+      "best_cheap": "rnd",
+      "best_cheap_auroc": 0.7777777777777777,
+      "best_cheap_label": "random encoder",
+      "dataset": "Milling",
+      "margin": 0.0,
+      "uncertainty": {
+        "ci": [
+          0.5475649350649351,
+          0.9444444444444444
+        ],
+        "type": "bootstrap_ci"
+      },
+      "winner": "rnd",
+      "winner_auroc": 0.7777777777777777,
+      "winner_label": "random encoder"
+    },
+    {
+      "artifact": "data/processed/audit2/smd.json",
+      "best_cheap": "raw",
+      "best_cheap_auroc": 0.7254970689776169,
+      "best_cheap_label": "raw sensor window",
+      "dataset": "SMD",
+      "margin": 0.0,
+      "uncertainty": {
+        "mean": 0.842061482149987,
+        "n": 28,
+        "std": 0.1131859276403386,
+        "type": "machine_mean_std"
+      },
+      "winner": "raw",
+      "winner_auroc": 0.7254970689776169,
+      "winner_label": "raw sensor window"
+    }
+  ],
+  "schema_version": 2,
+  "selection_notes": {
+    "c_mapss_headline_label": "strict clear mask: anomaly RUL<60, healthy RUL>125, ambiguous 60-125 excluded",
+    "c_mapss_relaxed_sensitivity": "RUL<40 anomaly / RUL>80 healthy retained in fair_summary*.json; not used for README headline table",
+    "cheap_baselines": {
+      "c_mapss": "plain raw-future mean or plain/ops-concat random encoder",
+      "external_gauntlets": "raw, z-score, PCA, random encoder, MiniRocket, or deployable selfN (IF-in-cheap sensitivity note: including IF makes PRONOSTIA-full winner cheap)",
+      "ncmapss": "raw, random encoder, or MiniRocket",
+      "smd": "raw or EDMD"
+    },
+    "external_label": "gauntlet default uses life-fraction proxy f>0.5, not physical fault onset; --label-mode stored enables stored labels where present",
+    "oracle_self": "excluded from winners and cheap baselines"
+  }
+}

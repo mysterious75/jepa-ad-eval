@@ -1,0 +1,36 @@
+{
+  "generated_by": "scripts/build_readme_aggregates.py",
+  "input_features": {
+    "fd001": 14,
+    "fd002": 20
+  },
+  "parameter_counts": {
+    "jepa_fd001": {
+      "config": "configs/jepa_fd001.yaml",
+      "in_features": 14,
+      "total": 12144131,
+      "trainable": 7390467
+    },
+    "jepa_fd002": {
+      "config": "configs/jepa_fd002.yaml",
+      "in_features": 20,
+      "total": 12156419,
+      "trainable": 7396611
+    },
+    "lstm_ae_fair": {
+      "in_features": 20,
+      "source": "src/models/baselines.py:LSTMDecoder",
+      "total": 127348
+    },
+    "lstm_ae_gauntlet": {
+      "in_features_14": 4462,
+      "in_features_18": 4786,
+      "in_features_20": 4948
+    }
+  },
+  "provenance": {
+    "jepa": "built locally from configs/jepa_fd00{1,2}.yaml and src/models/jepa_1d.py",
+    "lstm_ae": "src.models.baselines.LSTMDecoder(latent_dim=32, hidden=64), 20 input features",
+    "lstm_ae_gauntlet": "scripts/gauntlet.py LSTMAE (hidden=16), 14/18/20 input features"
+  }
+}

@@ -46,10 +46,14 @@ def main() -> None:
                 problems.append(f"best AUROC of {name} ({best:.3f}) not quoted in SCOUT_REPORT.md")
 
     a2 = ROOT / "data" / "processed_fd002" / "audit2"
-    rec = json.loads((a2 / "recompute.json").read_text(encoding="utf-8"))
-    if rec["per_fold_mismatches"] or rec["pool_mismatches"] or \
-            any(not d["ok"] for d in rec["doc_checks"]):
-        problems.append("audit2 recompute found mismatches")
+    rec_path = a2 / "recompute.json"
+    if rec_path.exists():
+        rec = json.loads(rec_path.read_text(encoding="utf-8"))
+        if rec["per_fold_mismatches"] or rec["pool_mismatches"] or \
+                any(not d["ok"] for d in rec["doc_checks"]):
+            problems.append("audit2 recompute found mismatches")
+    else:
+        print("WARNING: local-only audit2 recompute.json absent; skipping full-worktree recompute check.", file=sys.stderr)
 
     audit = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "audit_numbers.py")],

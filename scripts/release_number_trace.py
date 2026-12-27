@@ -14,10 +14,12 @@ from __future__ import annotations
 import csv
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCATIONS = ["paper_icphm/final.pdf", "docs/internal/PAPER_DRAFT.md", "paper_icphm/main.tex", "README.md"]
+PAPER_LOCATIONS = ["paper_icphm/final.pdf", "paper_icphm/main.tex"]
 PAT = re.compile(r"0\.\d{3,4}(?!\d)")
 
 
@@ -45,10 +47,30 @@ def collect_values():
 
 
 def main() -> None:
-    try:
-        import pypdf
-    except ImportError:
-        raise SystemExit("pypdf required (system python has it)")
+    available = []
+    for loc in LOCATIONS:
+        if (ROOT / loc).exists():
+            available.append(loc)
+        else:
+            print(f"WARNING: skipping missing location: {loc}", file=sys.stderr)
+    if not any(loc in available for loc in PAPER_LOCATIONS):
+        print(
+            "WARNING: paper_icphm/ is absent (manuscript kept private); "
+            "skipping paper/README number trace and leaving docs/NUMBER_TRACE.csv untouched.",
+            file=sys.stderr,
+        )
+        return
+    pdf_locs = [loc for loc in available if loc.endswith(".pdf")]
+    pypdf = None
+    if pdf_locs:
+        try:
+            import pypdf
+        except ImportError:
+            print(
+                f"WARNING: pypdf is not installed; skipping PDF locations: {pdf_locs}",
+                file=sys.stderr,
+            )
+            available = [loc for loc in available if not loc.endswith(".pdf")]
     values = collect_values()
 
     def priority(rel: str, key: str) -> int:
@@ -70,7 +92,7 @@ def main() -> None:
             if k not in index or cand < index[k]:
                 index[k] = cand
     rows = []
-    for loc in LOCATIONS:
+    for loc in available:
         p = ROOT / loc
         if loc.endswith(".pdf"):
             r = pypdf.PdfReader(str(p))

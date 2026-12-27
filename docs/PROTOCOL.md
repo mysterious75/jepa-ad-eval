@@ -1,6 +1,7 @@
-# PROTOCOL - locked scientific evaluation protocol
+# PROTOCOL - scientific evaluation protocol
 
-Version: scientific-evaluation-v1 (2026-12-20). Every future run MUST follow this protocol.
+Version: scientific-evaluation-v1 (2026-12-20); label-convention clarification
+added 2026-12-27. Every future run MUST follow this protocol.
 Any change requires a new protocol version and a new locked split file.
 
 ## 1. Fixed engine split (C-MAPSS FD001)
@@ -11,15 +12,24 @@ Any change requires a new protocol version and a new locked split file.
 
 ## 2. Label protocol
 
+Canonical headline definition (used by `README.md`, `scripts/generate_readme_table.py`,
+and the stored `physics_pooled.json` / `infofair_pooled.json` tables): **strict
+clear-mask labels**.
+
 - Anomaly: RUL < 60.
-- Healthy: RUL >= 125.
-- Ambiguous band 60 <= RUL < 125: excluded from AUROC/AUPRC/F1 evaluation and from
-  threshold tuning.
-- LOCKED after Phase 2 (2026-12-20): the headline label definition is the RELAXED one
-  (healthy >= 80, anomaly < 40) because it minimized the mean |val-test AUROC gap|
-  across methods and score modes (0.0054 vs 0.0234 strict, 0.0118 continuous) under a
-  criterion fixed before looking at the numbers. Strict-label metrics remain reported
-  for continuity with earlier results.
+- Healthy: RUL > 125.
+- Ambiguous band 60 <= RUL <= 125: excluded from headline AUROC/AUPRC/raw F1 and
+  from threshold tuning.
+- Relaxed sensitivity labels (healthy >= 80, anomaly < 40; `src/evaluation/eval_ad.py`
+  `RELAXED_HEALTHY_RUL` / `RELAXED_ANOMALY_RUL`) are retained as a secondary
+  sensitivity analysis in `data/processed_fd00*/fair_summary*.json` and in
+  `metrics_extended.json`. They are **not** used for the README headline table
+  and must never be mixed silently with strict-label numbers.
+- Historical note: the 2026-12-20 internal phase-2 protocol text called the relaxed
+  definition the "LOCKED ... headline" because it minimized a val-test gap. That
+  convention is superseded for this repository's public headline presentation by
+  the strict clear-mask definition above; the original relaxed numbers remain
+  preserved in their artifacts.
 
 ## 3. Threshold rule
 

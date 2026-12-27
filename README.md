@@ -1,30 +1,59 @@
 # Context-Conditioned Residual Detection and an Honest Multi-Dataset Evaluation Harness
 
-This repository is a **pre-specified (internally dated, not third-party registered) evaluation harness** for time-series anomaly detection, together with a small CPU-trainable context-conditioned residual detector. It is **not a new state-of-the-art model or product, and it has not been validated on real factory data**.
+This repository is an **honest negative / methodological benchmark** for time-series anomaly detection, plus a small CPU-trainable context-conditioned residual detector. It is a **pre-specified (internally dated, not third-party registered)** evaluation harness—**not a new state-of-the-art model or product**, and **not validated on real factory data**.
 
-The main result is a negative/deflationary one: simple healthy-reference baselines are strong, and more elaborate JEPA/residual methods do not show a consistent measurable advantage on these artifacts. No single method wins every dataset. Read the generated table below and the linked audits before citing any number.
+The headline result is negative/deflationary: **1D-JEPA does not beat the physics-residual baseline on C-MAPSS**, JEPA also loses to random/cheap baselines on external datasets, and no single method wins every dataset. Simple healthy-reference baselines are strong. The generated tables below are the source of truth; read the linked audits before citing anything.
 
-## Honest status
+## Honest status and scope
 
-- The harness evaluates information-matched baselines under a pre-specified protocol; it is not a claim that a new architecture is uniformly better.
-- The strongest C-MAPSS result is a context-conditioned residual detector that is close to a healthy per-regime baseline; it is not evidence of a deployable industrial detector.
-- Simple healthy-reference plus kNN is competitive across the bearing/battery/milling artifacts. The table explicitly reports the best cheap baseline even when that baseline is also the winner.
-- Oracle `self` is not a deployable winner: it selects the earliest life-fraction point of each test unit, whereas `selfN` uses only the first N windows. Oracle `self` is excluded from winners and cheap baselines.
-- The synthetic study is a caution about generator bias, not proof of a real-world effect.
-- MOMENT is inconclusive because of adapter collapse; that is not evidence that the underlying model fails.
-- PRONOSTIA-7 is nested inside PRONOSTIA-full, and XJTU-SY-8 is nested inside XJTU-SY-10; nested pairs are not independent meta-analysis rows.
-- No public release, push, upload, or new release archive is authorized by this README. Owner-only placeholders for authorship/contact, funding, conflicts, and final licensing remain unresolved.
+- **Framing:** information-matched baselines, leakage/selection controls, and a negative result. This is not a model-superiority pitch.
+- **C-MAPSS result:** the context-conditioned physics residual is the strongest stored deployable method on FD002/FD004, but it is close to a simple healthy per-regime mean baseline and is not evidence of a deployable industrial detector. JEPA is significantly below the physics residual (paired CIs in the key-stats block).
+- **External result:** deployable `selfN` is competitive on XJTU-SY and PRONOSTIA-7/battery; isolation forest wins PRONOSTIA-full on the stored table; random encoder wins N-CMAPSS and milling deployable rows. Oracle `self` is excluded from winners and cheap baselines; see the label caveat below.
+- **External labels are proxies:** the default gauntlet labels use life fraction `f > 0.5` (the latter half of each unit's life), **not physical fault onset**. `scripts/aux_adapters.py` defines battery `y=(f>0.5)` and milling `y=(VB > 0.5*max VB)`, but historical gauntlet numbers use the default life-fraction mode. `scripts/gauntlet.py --label-mode stored` runs the explicit stored-label ablation where the input has a stored `y` array (battery/milling/synthetic; not bearings). Treat external AUROCs as late-life drift/proxy detection, not fault-onset performance.
+- **C-MAPSS label standard:** the README headline and table generator use the **strict clear mask**: anomaly `RUL < 60`, healthy `RUL > 125`, ambiguous 60–125 excluded. Relaxed labels (`RUL < 40` anomaly, `RUL >= 80` healthy) remain as a secondary sensitivity in `fair_summary*.json`; they are not mixed into the README headline table. See `docs/PROTOCOL.md`.
+- **N-CMAPSS source of truth:** `data/audit2/ncmapss_ds02_006.json` only. The stale duplicate `ncmapss_ds02_006_trainbank.json` was quarantined outside the repository; do not use it.
+- **Oracle `self`:** uses each test unit's earliest 10% of life (`scripts/gauntlet.py`), which requires full-life information. `selfN` uses only the first N windows and is the deployable variant. Oracle `self` is excluded from winners and cheap baselines.
+- **Nesting:** PRONOSTIA-7 is nested inside PRONOSTIA-full; XJTU-SY-8 is nested inside XJTU-SY-10; nested pairs are not independent meta-analysis rows.
+- **Synthetic study:** the synthetic generator is a caution about temporal artifacts/generator bias, not proof of a real-world effect. The self-baseline won even the no-degradation null.
+- **MOMENT:** inconclusive because of adapter collapse; not evidence that the underlying model fails.
+- **Repository status:** the public repo carries code and minimal aggregate result JSONs; raw datasets, per-window score arrays, weights, and the private manuscript are not committed. No release zip is included.
 
-## Generated results table
+## Side-by-side AUROC comparison
 
-The table and the meta summary below are generated from stored artifact JSONs and score arrays by `scripts/generate_readme_table.py`. Do not hand-edit the generated blocks; update the artifacts or generator and rerun it.
+The table and all generated blocks below are produced by `scripts/generate_readme_table.py` from committed aggregate artifacts. Do not hand-edit between the generated markers.
 
 <!-- BEGIN GENERATED RESULTS TABLE -->
+| Dataset | JEPA | Physics residual | Random encoder | Healthy-mean / selfN | Isolation Forest | LSTM-AE |
+|---|---:|---:|---:|---:|---:|---:|
+| C-MAPSS FD002 | 0.8469 | 0.9235 | 0.7601 | **0.9266** | 0.5138 | 0.4938 |
+| C-MAPSS FD004 | 0.8021 | **0.9636** | 0.8354 | 0.9566 | 0.5115 | 0.4760 |
+| N-CMAPSS DS02-006 | n/a | 0.9411 | **0.9580** | n/a | n/a | n/a |
+| XJTU-SY | 0.7004 | 0.6975 | 0.7688 | **0.8677** | 0.7018 | 0.6339 |
+| XJTU-SY-10 | n/a | 0.7009 | 0.7197 | **0.7275** | 0.5939 | 0.7200 |
+| PRONOSTIA-7 | 0.7960 | 0.7608 | 0.7718 | **0.8462** | 0.8012 | 0.7528 |
+| PRONOSTIA-full | 0.6401 | 0.7297 | 0.7219 | 0.7065 | **0.7753** | 0.6944 |
+| Battery | 0.5253 | 0.5727 | 0.7078 | **0.7250** | 0.5239 | 0.4137 |
+| Milling | 0.6752 | 0.5897 | **0.7778** | 0.6111 | 0.4487 | 0.7094 |
+| SMD (raw/EDMD detail) | n/a | **0.7193** | n/a | n/a | n/a | n/a |
+<!-- END GENERATED RESULTS TABLE -->
+
+Table rules:
+
+- **C-MAPSS rows:** strict clear-mask labels; JEPA is the `infofair` fold-artifact value, not the separate 5-seed fair run (the 5-seed values are in the key-stats block below); healthy-mean is the simple healthy per-regime last-row k-NN baseline; LSTM-AE is the 100-epoch fair baseline.
+- **External rows:** life-fraction proxy labels; JEPA is a one-seed, five-epoch adapter run (`data/external/*_jepa.json`), while the other columns are gauntlet methods; LSTM-AE is the lightweight 15-epoch gauntlet autoencoder; `n/a` means no stored value, not a zero. Healthy-mean/selfN is the deployable first-N reference (`selfN`) on external rows and healthy-mean last-row on C-MAPSS.
+- **N-CMAPSS/SMD:** no JEPA, Isolation Forest, or LSTM-AE result is stored for these protocols. SMD additionally has raw AUROC and EDMD in `data/processed/audit2/smd.json` (see below).
+- **Bold:** highest value among the displayed stored cells for that row, not a statistical significance claim.
+
+## Deployable-winner summary (preserved historical table)
+
+This preserves the earlier winner/cheap-baseline numbers and uncertainty while making the side-by-side comparison above explicit. The winner can itself be cheap; margin is then zero by construction. IF/AE/residual/oracle `self` are not counted as cheap in the preserved table.
+
+<!-- BEGIN GENERATED WINNER TABLE -->
 | Dataset | Winner (deployable) | AUROC [uncertainty] | Best cheap baseline (AUROC) | Winner - cheap baseline |
 |---|---|---|---|---|
 | C-MAPSS FD002 | residual 1b_regmean | 0.9235 [fold mean 0.9357+/-0.0044, n=5] | random encoder (plain) (0.7601) | +0.1634 |
 | C-MAPSS FD004 | residual 1b_regmean | 0.9636 [fold mean 0.9646+/-0.0076, n=5] | random encoder (ops concat) (0.8354) | +0.1282 |
-| N-CMAPSS DS02-006 | random encoder | 0.9580 [no test CI stored] | random encoder (0.9580) | +0.0000 |
+| N-CMAPSS DS02-006 | random encoder | 0.9580 [no absolute test CI stored] | random encoder (0.9580) | +0.0000 |
 | XJTU-SY | first-N self-reference | 0.8677 [95% CI 0.7923 to 0.9591] | first-N self-reference (0.8677) | +0.0000 |
 | XJTU-SY-10 | first-N self-reference | 0.7275 [95% CI 0.6300 to 0.8558] | first-N self-reference (0.7275) | +0.0000 |
 | PRONOSTIA-7 | first-N self-reference | 0.8462 [95% CI 0.7680 to 0.9356] | first-N self-reference (0.8462) | +0.0000 |
@@ -32,19 +61,40 @@ The table and the meta summary below are generated from stored artifact JSONs an
 | Battery | first-N self-reference | 0.7250 [95% CI 0.6644 to 0.7895] | first-N self-reference (0.7250) | +0.0000 |
 | Milling | random encoder | 0.7778 [95% CI 0.5476 to 0.9444] | random encoder (0.7778) | +0.0000 |
 | SMD | raw sensor window | 0.7255 [machine mean 0.8421+/-0.1132, n=28] | raw sensor window (0.7255) | +0.0000 |
-<!-- END GENERATED RESULTS TABLE -->
+<!-- END GENERATED WINNER TABLE -->
 
-Notes on the table:
+Uncertainty sources: C-MAPSS winner fold mean/std from `data/external/cmapss_fold_aucs.json`; external 95% unit-bootstrap CIs (B=1000, seed=0) from `data/external/readme_uncertainty.json` (derived from local score arrays not redistributed); SMD machine mean/std from `data/processed/audit2/smd.json`; N-CMAPSS has no absolute test CI stored. Cost and inference caveats are in the generated cost block.
 
-- **Winner**: highest pooled AUROC among deployable methods. The winner can be a cheap baseline; in that case the margin against the best cheap baseline is zero by construction.
-- **Cheap baseline**: C-MAPSS uses plain raw-future mean or plain random encoder (including ops-concat variants); N-CMAPSS uses raw, random encoder, or MiniRocket; external gauntlets use raw, z-score, PCA, random encoder, MiniRocket, or deployable `selfN`; SMD uses raw or EDMD. Isolation forest, autoencoders, residual/context methods, and oracle `self` are not counted as cheap.
-- **Uncertainty**: C-MAPSS reports mean and sample standard deviation across five fold test AUROCs; external gauntlets report a deterministic 95% unit-bootstrap CI from stored score arrays; SMD reports mean and standard deviation across machines; N-CMAPSS has no stored test CI.
-- `random encoder` is a cheap random-feature baseline, not a trained JEPA encoder. `first-N self-reference` is the deployable per-unit early-window baseline (`selfN`).
-- The external rows use the stored gauntlet artifacts; the underlying raw datasets are not redistributed here.
+## Key paired comparisons and seed robustness
+
+Numbers below are regenerated from committed aggregate JSONs (`physics_pooled.json`, `review_recompute.json`, `ncmapss_ds02_006.json`, `v8_jepa_vs_rnd.json`, `fair_summary*.json`). External direct paired JEPA-vs-residual CIs are not stored, so none are claimed.
+
+<!-- BEGIN GENERATED KEY STATS -->
+- N-CMAPSS residual minus raw: -0.0036 (95% CI -0.0042 to -0.0031).
+- N-CMAPSS residual minus random encoder: -0.0173 (95% CI -0.0250 to -0.0108).
+- C-MAPSS FD002 physics residual minus JEPA: 0.0776 (95% CI 0.0297 to 0.1292).
+- C-MAPSS FD004 physics residual minus JEPA: 0.1606 (95% CI 0.1115 to 0.2125).
+- C-MAPSS FD002 residual minus healthy-mean last-row: -0.0031 (95% CI -0.0109 to 0.0044).
+- C-MAPSS FD004 residual minus healthy-mean last-row: 0.0070 (95% CI 0.0026 to 0.0116).
+- External JEPA minus random encoder: XJTU-SY -0.0683 [-0.1569, -0.0246]; battery -0.1825 [-0.2667, -0.0890]; PRONOSTIA-7 0.0242 [-0.0130, 0.0633]; milling -0.1026 [-0.2750, 0.0714].
+- C-MAPSS 5-seed JEPA strict AUROC (best validation-selected mode): FD002 0.7821 +/- 0.0354; FD004 target-kNN5 0.7886 +/- 0.0816. LSTM-AE: FD002 0.4938 +/- 0.0322; FD004 0.4760 +/- 0.0038. Paired t-test p: FD002 0.0002; FD004 0.0010.
+- The table is AUROC only. AUPRC/raw F1/false-alarm/delay details exist for C-MAPSS in `data/processed_fd002/audit2/metrics_extended.json`; external gauntlets store AUROC and pairwise CIs only.
+- IF-in-cheap sensitivity: PRONOSTIA-full isolation forest = 0.7753 vs PCA = 0.7296; if IF is counted as a cheap baseline, the PRONOSTIA-full winner is itself cheap and the winner-minus-cheap margin becomes zero.
+<!-- END GENERATED KEY STATS -->
+
+## Cost, parameter counts, and time caveats
+
+<!-- BEGIN GENERATED COST NOTES -->
+- **JEPA parameters:** FD001 12,144,131 total (7,390,467 trainable, 14 features); FD002/FD004 config 12,156,419 total (7,396,611 trainable, 20 features). Computed from committed `src/models/jepa_1d.py` + configs; no inference-latency artifact exists for JEPA.
+- **LSTM-AE parameters:** fair decoder 127,348 (20 features); gauntlet lightweight LSTM-AE 4,462/4,786/4,948 for 14/18/20 features. Physics residual has no learned weights (train reference statistics/bank only).
+- **Training time (FD002, 5 seeds, 100 epochs):** JEPA 18.14 +/- 0.39 min/seed vs LSTM-AE 3.54 +/- 0.24 min/seed. FD004 training-time aggregate is not stored in `fair_summary_fd004.json`; do not infer it from wall-clock runs.
+- **Residual detector benchmark:** `residual_detector_bench.json` reports 10 runs over 4209 windows, latency 35.01 +/- 3.07 ms, peak 10.88 MB. `distance_detector_demo.json` reports 52.45 ms/1k windows and 1562.5 KB bank memory, but it is a raw-window distance detector, not the context-conditioned residual and not JEPA. These number locations are CPU-only and not a production latency claim.
+- **Caveat:** no same-machine JEPA vs residual inference-latency benchmark is stored; parameter counts do not measure throughput or memory.
+<!-- END GENERATED COST NOTES -->
 
 ## Corrected meta-summary
 
-These values are regenerated from `data/external/review_recompute.json` for deployable non-nested comparisons. Earlier draft headlines that used oracle or test-selected baselines are superseded; see `docs/REVIEW_CROSSCHECK.md`.
+Regenerated from `data/external/review_recompute.json` for deployable non-nested comparisons. Earlier draft headlines using oracle/test-selected baselines are superseded; see `docs/REVIEW_CROSSCHECK.md`.
 
 <!-- BEGIN GENERATED META SUMMARY -->
 - Non-C-MAPSS, deployable, non-nested, `selfN` excluded: -0.0467 (95% CI -0.0858 to -0.0077; k=5, I2=78.4%).
@@ -55,76 +105,81 @@ These values are regenerated from `data/external/review_recompute.json` for depl
 PRONOSTIA-7 is nested inside PRONOSTIA-full, and XJTU-SY-8 is nested inside XJTU-SY-10; nested pairs are not treated as independent meta-analysis rows.
 <!-- END GENERATED META SUMMARY -->
 
-## Repository layout (local workspace)
+## Dataset coverage, splits, labels, and leakage controls
+
+- **C-MAPSS FD001–FD004:** engine-level splits; FD001/FD003 70/15/15 engines, FD002 180/40/40, FD004 174/37/38; window counts and split files are in `data/processed_*/metadata.json` / `docs/SPLIT_CHECKSUMS.md`. Context/future window = 80/20 rows, stride 1; windows overlap within a unit/split but splits are engine-disjoint. Train-only feature/condition normalization; validation-only threshold mode selection (`src/data_pipeline.py`, `src/evaluation/eval_ad.py`). Strict clear-mask labels are the canonical headline; relaxed labels are a secondary sensitivity.
+- **N-CMAPSS DS02-006:** 9 units, 3 engine-disjoint folds (test 3 units, validation 1, train remainder), context/future/stride 80/20/200; per-fold RUL thresholds and KMeans/per-regime normalization fit on train units only (`scripts/ncmapss_eval.py`). Single main source: `data/audit2/ncmapss_ds02_006.json`.
+- **External gauntlets:** XJTU-SY-8 (8 units), XJTU-SY-10 (10), PRONOSTIA-7 (7), PRONOSTIA-full (17), battery (34 cells), milling (16 tools); 4–5 unit-disjoint folds; train-only KMeans/PCA/regime statistics and kNN bank (`scripts/gauntlet.py`, `data/external/bank_audit.json`). Labels are the life-fraction proxy described above; the milling adapter's stored `VB` labels are not used by default. Oracle `self` uses full-life early-window selection and is not deployable.
+- **SMD:** 28 machines; per-machine train/test files; 100-cycle windows, stride 50; train-only PCA/KMeans/reference statistics; labels from the provided `test_label`/interpretation files (`scripts/audit2_smd.py`, `data/processed/audit2/smd.json`). No validation threshold or CI; adapter/sanity tests stored in the JSON.
+- **Additional local-only artifacts:** TSB-AD-M and MSL/SMAP metadata exist in the private worktree but are not in the README headline table; synthetic experiments cover 93 configs x 3 seeds (279 runs) and are a generator-bias caution. Raw/processed data and per-window score arrays are intentionally not committed.
+- **Leakage controls checked:** train-only normalization/banks, engine/unit-disjoint folds, validation-only thresholds/selection, and stored controls (`data/processed_fd002/audit2/controls_fd002_fold0.json`). See `docs/INTEGRITY_AUDIT.md` for the historical N-CMAPSS validation-bank bug note; the main source is the corrected train-bank run.
+
+## Repository layout
 
 | Path | Purpose |
 |---|---|
-| `src/` | Detector, data pipeline, evaluation, serving, training, and alerting code |
-| `scripts/` | Evaluation harness, artifacts audits, generators, and reproducibility checks |
-| `tests/` | Pytest suite |
-| `docs/` | Final reports, audits, protocol, split checksums, figures, and model notes |
-| `docs/internal/` | Internal/private logs, historical drafts, preregistration notes, and internal planning notes; not for public-facing distribution |
-| `data/external/MANIFEST.md` | External dataset sources, local provenance, and derived-artifact hashes |
-| `docs/DATA_TERMS_AUDIT.md` | Source terms and licence-status audit |
-| `requirements.txt`, `requirements-lock.txt` | Dependency ranges and pinned versions |
-| `data/` | Local raw, processed, and derived artifacts needed for verification; excluded from public redistribution by `.gitignore` and the terms audit |
-| `paper_icphm/` | Manuscript sources and final PDFs kept locally for owner review; do not publish without the owner/licence decision |
-
-The local workspace may contain derived arrays and results for verification, while the public surface should contain code, manifests, figures, reports, and requirement files only. No raw dataset or restricted per-window artifact should be uploaded or redistributed until its terms are resolved.
+| `src/` | Detector, data pipeline, evaluation, serving, training, alerting, and `src/models/` architecture code |
+| `scripts/` | Gauntlet, audits, README generator, aggregate builder, fresh-clone check |
+| `tests/` | Pytest suite (local-data tests skip cleanly when private artifacts are absent) |
+| `docs/` | Protocol, split checksums, final reports/audits, figures, and claim/legal audits |
+| `docs/internal/` | Internal/private logs and historical notes; not public-facing |
+| `data/external/MANIFEST.md` | Dataset sources, provenance, and hashes |
+| `data/external/readme_results.json` | Generated side-by-side/legacy/meta/cost aggregate for README verification |
+| `data/external/*_gauntlet.json`, `*_jepa.json` | Licence-safe aggregate AUROC/CI artifacts used by the README check |
+| `data/processed_fd00*/...` | Only selected small aggregate result JSONs (fold AUROCs, fairness summaries, pooled metrics, reference baselines) are committed; raw/processed arrays are ignored |
+| `paper_icphm/` | Private manuscript sources/PDFs; ignored and optional; paper-dependent scripts warn/skip when absent |
 
 ## Data, licences, and download instructions
 
-Do not assume that code licensing covers data. The full source-by-source audit is in `docs/DATA_TERMS_AUDIT.md`; provenance and hashes are in `data/external/MANIFEST.md`.
+Do not assume code licensing covers data. The source-by-source audit is `docs/DATA_TERMS_AUDIT.md`; provenance is `data/external/MANIFEST.md`.
 
-| Data | What the checked source says | Redistribution status |
+| Data | Checked source statement | Redistribution status |
 |---|---|---|
-| C-MAPSS FD002/FD004 | NASA Open Data Portal: licence not specified; a separately deposited NASA-attributed Zenodo record says CC BY 4.0 | Preserve attribution/source distinction; no blanket redistribution claim |
-| N-CMAPSS DS02-006 | Described by its Data descriptor as CC0 1.0; the article is CC BY 4.0 | CC0 applies to the described dataset; derived results still need care |
-| XJTU-SY | Provider page describes public use for prognostics validation and asks for citation; no explicit redistribution licence found | Do not redistribute raw or derived files without owner review |
-| PRONOSTIA/FEMTO | Challenge material was made public and asks for citation; no explicit redistribution licence found | Do not redistribute raw or derived files without owner review |
-| NASA battery | PCoE repository asks for donor/repository acknowledgement; no dataset-specific licence found | Do not redistribute without owner review |
-| NASA milling | PCoE identifies UC Berkeley BEST Lab/BEST donor; no explicit redistribution grant found | Do not redistribute without owner review |
-| CWRU bearing | Not used in the paper; licence not verified; excluded from paper/release | Do not redistribute |
+| C-MAPSS FD002/FD004 | NASA Open Data Portal: licence not specified; a NASA-attributed Zenodo record says CC BY 4.0 | Preserve attribution/source distinction; no blanket redistribution claim |
+| N-CMAPSS DS02-006 | Data descriptor: CC0 1.0; article: CC BY 4.0 | CC0 for the described dataset; derived raw arrays still not committed |
+| XJTU-SY | Provider page permits public validation use and asks citation; no explicit redistribution licence found | Do not redistribute raw/derived files without owner review |
+| PRONOSTIA/FEMTO | Challenge material public and citation requested; no explicit redistribution licence found | Do not redistribute without owner review |
+| NASA battery | PCoE asks donor/repository acknowledgement; no dataset-specific licence found | Do not redistribute without owner review |
+| NASA milling | PCoE identifies UC Berkeley BEST Lab; no explicit redistribution grant found | Do not redistribute without owner review |
+| CWRU bearing | Not used in the paper; licence not verified | Excluded |
 
-Download original datasets only from the provider/source links recorded in `data/external/MANIFEST.md`, and obtain the required acknowledgement/citation guidance. The `MIT` code licence does not relabel or override these data terms. No release zip is present or authorized in this local workspace.
+The MIT code licence does not override data terms. Download original datasets only from provider/source links in `data/external/MANIFEST.md`; do not copy restricted raw or per-window artifacts into the repo.
 
-## Reproduce and validate locally
+## Reproduce and validate
 
-Install the pinned verification environment (Python 3.13.5 was used for the lock file; Python 3.10+ range requirements are in `requirements.txt`):
+**Pinned environment:** Python 3.13.5 was used for `requirements-lock.txt`; ranges are in `requirements.txt`.
+
+### A. Fresh-clone verified checks (committed aggregates only)
+
+After installing dependencies:
 
 ```bash
-python -m venv .venv_release
-# Windows: .venv_release\Scripts\activate
-# Linux/macOS: source .venv_release/bin/activate
-pip install -r requirements-lock.txt
+python scripts/fresh_clone_check.py
 ```
 
-Then run the checks that validate this README against the stored artifacts:
+It clones this repo into a temporary directory, runs `pytest`, and runs `python scripts/generate_readme_table.py --check`; it must not require raw datasets, weights, or `paper_icphm/`. The individual commands are:
 
 ```bash
-python scripts/generate_readme_table.py --check
 python -m pytest tests -q
-python scripts/check_headline_numbers.py
-python scripts/verify_all.py
-python scripts/audit_numbers.py
+python scripts/generate_readme_table.py --check
 ```
 
-A fresh end-to-end table reproduction also needs the original datasets downloaded and the interim processed/score artifacts rebuilt with the scripts under `scripts/`; do not mistake the validation commands for a complete from-scratch dataset download. Split definitions/checksums are in `docs/SPLIT_CHECKSUMS.md`; the protocol is in `docs/PROTOCOL.md`; the corrected claim review is in `docs/REVIEW_CROSSCHECK.md`.
+`scripts/check_headline_numbers.py` and `scripts/release_number_trace.py` gracefully warn/skip paper checks when `paper_icphm/` is absent. `scripts/verify_all.py` and `scripts/audit_numbers.py` are **private-worktree checks** that additionally require local ignored artifacts/raw data; they are not fresh-clone requirements.
 
-## Scope and caveats
+### B. Full from-scratch training (requires raw datasets)
 
-- This is a research/evaluation codebase, not a certified maintenance or safety-critical system.
-- The datasets are limited and heterogeneous; external gauntlet sample sizes vary, so confidence intervals can be wide and some benchmark differences are not meaningful.
-- The C-MAPSS residual result should not be presented as beating every information-matched baseline; the healthy per-regime mean baseline is close, and processed-window feature baselines remain informative.
-- The MOMENT comparison is inconclusive under its adapter, and the synthetic generator study carries a generator-bias caveat.
-- The repository contains no credentials; credential-like files are ignored, quarantined outside the repo, and must not be restored. Rotate any previously exposed API key.
+This is **not** a one-command fresh-clone workflow. Download the original datasets and follow the commands in `scripts/reproduce.ps1` / the training scripts; the reproduced pipeline needs raw data under `data/raw/` and will write ignored processed/checkpoint/result files. Aggregate table rebuilding from a full private worktree requires `scripts/build_readme_aggregates.py` and `scripts/generate_readme_table.py --write`. Split checksums are in `docs/SPLIT_CHECKSUMS.md`; protocol in `docs/PROTOCOL.md`; corrected claim review in `docs/REVIEW_CROSSCHECK.md`.
 
-## Owner-only TODOs before any publication
+## Scope, caveats, and owner TODOs
 
-- [ ] Fill author/contact/affiliation placeholders and ORCID metadata.
-- [ ] Confirm funding, conflict-of-interest, AI-use, and venue disclosure requirements.
-- [ ] Choose and record the code and paper/figure licence; do not infer it from dataset terms.
-- [ ] Confirm that no restricted raw data or derived arrays will be uploaded or archived.
-- [ ] Decide whether any public release is desired; this workspace has not uploaded or created one.
+- Research/evaluation code only; not a certified maintenance or safety-critical system.
+- External labels are life-fraction proxies, external sample sizes are small, and confidence intervals can be wide; do not generalize these numbers to physical fault onset or factory deployment.
+- C-MAPSS residual is not shown to beat every information-matched baseline; healthy per-regime mean last-row is close and sometimes ahead on FD002.
+- The MOMENT adapter is inconclusive; synthetic results carry a generator-bias caveat.
+- No credentials are present; credential-like files are ignored/quarantined outside the repo. Rotate any previously exposed API key.
+- [ ] Owner: fill author/contact/affiliation/ORCID fields.
+- [ ] Owner: confirm funding, conflict-of-interest, AI-use, and venue disclosure requirements.
+- [ ] Owner: choose code/paper/figure licence; do not infer from data terms.
+- [ ] Owner: confirm no restricted raw or derived arrays are uploaded/archived.
 
 See `docs/RELEASE_REPORT.md`, `docs/V9_REPORT.md`, `docs/CLAIMS_REGISTER.md`, and `docs/REVIEW_CROSSCHECK.md` for the detailed audit trail.

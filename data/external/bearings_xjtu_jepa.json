@@ -1,0 +1,30 @@
+{
+ "auroc": 0.700441826215022,
+ "cfg": [
+  {
+   "fold": 0,
+   "epoch": 0,
+   "bank": 29,
+   "k": 1
+  },
+  {
+   "fold": 1,
+   "epoch": 0,
+   "bank": 28,
+   "k": 1
+  },
+  {
+   "fold": 2,
+   "epoch": 0,
+   "bank": 14,
+   "k": 1
+  },
+  {
+   "fold": 3,
+   "epoch": 0,
+   "bank": 22,
+   "k": 1
+  }
+ ],
+ "note": "1 seed, 5 epochs, val kNN5 epoch rule"
+}

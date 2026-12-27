@@ -13,10 +13,12 @@ bearing run-to-failure tests (XJTU-SY, PRONOSTIA), NASA batteries and NASA
 milling tools. A detector that subtracts the expected behaviour for each
 operating regime (a context-conditioned residual) works very well on C-MAPSS
 (0.9235/0.9636 AUROC), but it is never the best method on any other dataset.
-Outside C-MAPSS, its pooled margin against the best cheap baseline is negative
-(-0.105 [-0.175,-0.035]). The winner depends on the data family: a within-unit
-self-baseline on bearings and milling, a random encoder on N-CMAPSS, and the
-conditional residual only on C-MAPSS.
+Outside C-MAPSS, its pooled margin against deployable cheap baselines (oracle
+`self` excluded; `selfN` excluded) is negative (-0.0467 [-0.0858, -0.0077]).
+The winner depends on the data family: a within-unit self-baseline on bearings and
+milling, a random encoder on N-CMAPSS, and the conditional residual only on C-MAPSS.
+External gauntlet AUROCs use a life-fraction proxy (`f > 0.5`), not physical fault
+onset; see `README.md` and `data/external/MANIFEST.md` for the label/author caveats.
 
 A JEPA encoder trained with the same settings never beats a randomly
 initialised encoder with a confidence interval outside FD002, and a LeJEPA/SIGReg

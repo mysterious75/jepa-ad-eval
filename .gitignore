@@ -16,7 +16,7 @@ venv/
 .DS_Store
 Thumbs.db
 
-# Data (local only; keep metadata/manifests)
+# Data (local only; keep metadata/manifests and minimal aggregate result JSONs)
 data/*
 !data/external/
 !data/manifest.md
@@ -37,8 +37,61 @@ data/*.csv
 *.hdf5
 *.rar
 
-# Models and checkpoints (never commit weights)
-models/
+# Minimal licence-safe aggregate artifacts needed by README/audit checks.
+# Raw data, per-window score arrays, features, weights and checkpoints stay ignored.
+!data/external/readme_results.json
+!data/external/readme_uncertainty.json
+!data/external/review_recompute.json
+!data/external/cmapss_fold_aucs.json
+!data/external/readme_runtime.json
+!data/external/v8_jepa_vs_rnd.json
+!data/external/*_gauntlet.json
+!data/external/*_jepa.json
+
+!data/audit2/
+data/audit2/*
+!data/audit2/ncmapss_ds02_006.json
+
+!data/processed/
+data/processed/*
+!data/processed/audit2/
+data/processed/audit2/*
+!data/processed/audit2/smd.json
+
+!data/processed_fd002/
+data/processed_fd002/*
+!data/processed_fd002/fair_summary.json
+!data/processed_fd002/audit2/
+data/processed_fd002/audit2/*
+!data/processed_fd002/audit2/infofair_pooled.json
+!data/processed_fd002/audit2/metrics_extended.json
+!data/processed_fd002/physics/
+data/processed_fd002/physics/*
+!data/processed_fd002/physics/physics_pooled.json
+!data/processed_fd002/physics/residual_detector_bench.json
+!data/processed_fd002/replication/
+data/processed_fd002/replication/*
+!data/processed_fd002/replication/st7_detector_bench.json
+!data/processed_fd002/night3/
+data/processed_fd002/night3/*
+!data/processed_fd002/night3/night3_references.json
+
+!data/processed_fd004/
+data/processed_fd004/*
+!data/processed_fd004/fair_summary_fd004.json
+!data/processed_fd004/physics/
+data/processed_fd004/physics/*
+!data/processed_fd004/physics/physics_pooled.json
+!data/processed_fd004/night3/
+data/processed_fd004/night3/*
+!data/processed_fd004/night3/night3_references.json
+
+!data/exports/
+data/exports/*
+!data/exports/distance_detector_demo.json
+
+# Models and checkpoints (never commit weights; /models only, not src/models)
+/models/
 checkpoints/
 *.pt
 *.pth

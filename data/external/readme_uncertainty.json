@@ -1,0 +1,90 @@
+{
+  "external_bootstrap_ci": {
+    "battery_aux": {
+      "auroc": 0.7249918752031199,
+      "bootstrap": {
+        "B": 1000,
+        "seed": 0,
+        "unit_level": true
+      },
+      "ci": [
+        0.6644102676000576,
+        0.7894663502235115
+      ],
+      "dataset": "Battery",
+      "winner": "selfN"
+    },
+    "bearings_pronostia": {
+      "auroc": 0.846164272160477,
+      "bootstrap": {
+        "B": 1000,
+        "seed": 0,
+        "unit_level": true
+      },
+      "ci": [
+        0.768024771010636,
+        0.9355650782073102
+      ],
+      "dataset": "PRONOSTIA-7",
+      "winner": "selfN"
+    },
+    "bearings_pronostia_full": {
+      "auroc": 0.7753393173774646,
+      "bootstrap": {
+        "B": 1000,
+        "seed": 0,
+        "unit_level": true
+      },
+      "ci": [
+        0.6550096871433204,
+        0.872117110250922
+      ],
+      "dataset": "PRONOSTIA-full",
+      "winner": "if"
+    },
+    "bearings_xjtu": {
+      "auroc": 0.8677466863033874,
+      "bootstrap": {
+        "B": 1000,
+        "seed": 0,
+        "unit_level": true
+      },
+      "ci": [
+        0.7923261405077494,
+        0.9590946796338672
+      ],
+      "dataset": "XJTU-SY",
+      "winner": "selfN"
+    },
+    "bearings_xjtu10": {
+      "auroc": 0.7274626865671641,
+      "bootstrap": {
+        "B": 1000,
+        "seed": 0,
+        "unit_level": true
+      },
+      "ci": [
+        0.6299624717387876,
+        0.8557599274649619
+      ],
+      "dataset": "XJTU-SY-10",
+      "winner": "selfN"
+    },
+    "milling_aux": {
+      "auroc": 0.7777777777777777,
+      "bootstrap": {
+        "B": 1000,
+        "seed": 0,
+        "unit_level": true
+      },
+      "ci": [
+        0.5475649350649351,
+        0.9444444444444444
+      ],
+      "dataset": "Milling",
+      "winner": "rnd"
+    }
+  },
+  "generated_by": "scripts/build_readme_aggregates.py",
+  "provenance": "External winner CIs recomputed by unit-level bootstrap B=1000 seed=0 from local data/external/*_scores.npz; score arrays are not included."
+}

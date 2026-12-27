@@ -1,0 +1,170 @@
+{
+ "raw_knn5_ctx_single": {
+  "n": 1,
+  "val_auroc_mean": 0.565909890195772,
+  "test_auroc_mean": 0.49845619794381535,
+  "test_auroc_std": 0.0,
+  "per_run": {
+   "raw_knn5_ctx_single": {
+    "val_auroc": 0.565909890195772,
+    "test_auroc": 0.49845619794381535
+   }
+  }
+ },
+ "raw_knn5_fut_single": {
+  "n": 1,
+  "val_auroc_mean": 0.7843625580173585,
+  "test_auroc_mean": 0.8316368516197722,
+  "test_auroc_std": 0.0,
+  "per_run": {
+   "raw_knn5_fut_single": {
+    "val_auroc": 0.7843625580173585,
+    "test_auroc": 0.8316368516197722
+   }
+  }
+ },
+ "pca16_knn5_ctx_single": {
+  "n": 1,
+  "val_auroc_mean": 0.60093522462324,
+  "test_auroc_mean": 0.579275122827642,
+  "test_auroc_std": 0.0,
+  "per_run": {
+   "pca16_knn5_ctx_single": {
+    "val_auroc": 0.60093522462324,
+    "test_auroc": 0.579275122827642
+   }
+  }
+ },
+ "pca32_knn5_ctx_single": {
+  "n": 1,
+  "val_auroc_mean": 0.6886153552247101,
+  "test_auroc_mean": 0.6499506471325429,
+  "test_auroc_std": 0.0,
+  "per_run": {
+   "pca32_knn5_ctx_single": {
+    "val_auroc": 0.6886153552247101,
+    "test_auroc": 0.6499506471325429
+   }
+  }
+ },
+ "rndenc_knn5": {
+  "n": 5,
+  "val_auroc_mean": 0.8478746434293306,
+  "test_auroc_mean": 0.8092012598844368,
+  "test_auroc_std": 0.015303750804324187,
+  "per_run": {
+   "rndenc_knn5_42": {
+    "val_auroc": 0.8559094125973107,
+    "test_auroc": 0.7982144243459359
+   },
+   "rndenc_knn5_123": {
+    "val_auroc": 0.8378370868230585,
+    "test_auroc": 0.8102676145374693
+   },
+   "rndenc_knn5_456": {
+    "val_auroc": 0.829750042332591,
+    "test_auroc": 0.7954229374383089
+   },
+   "rndenc_knn5_789": {
+    "val_auroc": 0.8708478241048286,
+    "test_auroc": 0.8380582696551955
+   },
+   "rndenc_knn5_1011": {
+    "val_auroc": 0.8450288512888645,
+    "test_auroc": 0.8040430534452737
+   }
+  }
+ },
+ "iforest": {
+  "n": 5,
+  "val_auroc_mean": 0.5641839361928456,
+  "test_auroc_mean": 0.5137924074217841,
+  "test_auroc_std": 0.009654138232412443,
+  "per_run": {
+   "iforest_42": {
+    "val_auroc": 0.5555685809681356,
+    "test_auroc": 0.5272339104106825
+   },
+   "iforest_123": {
+    "val_auroc": 0.5686530420851081,
+    "test_auroc": 0.5113045792806681
+   },
+   "iforest_456": {
+    "val_auroc": 0.5577116955179555,
+    "test_auroc": 0.5033704126786962
+   },
+   "iforest_789": {
+    "val_auroc": 0.586470938133632,
+    "test_auroc": 0.5227566626371067
+   },
+   "iforest_1011": {
+    "val_auroc": 0.5525154242593968,
+    "test_auroc": 0.5042964721017666
+   }
+  }
+ },
+ "mahalanobis_single": {
+  "n": 1,
+  "val_auroc_mean": 0.4573083419083966,
+  "test_auroc_mean": 0.6146062306608848,
+  "test_auroc_std": 0.0,
+  "per_run": {
+   "mahalanobis_single": {
+    "val_auroc": 0.4573083419083966,
+    "test_auroc": 0.6146062306608848
+   }
+  }
+ },
+ "jepa_knn5_single": {
+  "n": 1,
+  "val_auroc_mean": 0.7945345368814558,
+  "test_auroc_mean": 0.7927290472123947,
+  "test_auroc_std": 0.0,
+  "per_run": {
+   "jepa_knn5_single": {
+    "val_auroc": 0.7945345368814558,
+    "test_auroc": 0.7927290472123947
+   }
+  }
+ },
+ "lstm_ae_single": {
+  "n": 1,
+  "val_auroc_mean": 0.5124648856585866,
+  "test_auroc_mean": 0.5096576352767642,
+  "test_auroc_std": 0.0,
+  "per_run": {
+   "lstm_ae_single": {
+    "val_auroc": 0.5124648856585866,
+    "test_auroc": 0.5096576352767642
+   }
+  }
+ },
+ "minirocket_knn5": {
+  "n": 5,
+  "val_auroc_mean": 0.7295248763671256,
+  "test_auroc_mean": 0.6475273658877415,
+  "test_auroc_std": 0.009967797168651123,
+  "per_run": {
+   "minirocket_knn5_42": {
+    "val_auroc": 0.7367868043886957,
+    "test_auroc": 0.6632859028247585
+   },
+   "minirocket_knn5_123": {
+    "val_auroc": 0.7157924443923428,
+    "test_auroc": 0.6368627103042133
+   },
+   "minirocket_knn5_456": {
+    "val_auroc": 0.7293814231565784,
+    "test_auroc": 0.6460462253374294
+   },
+   "minirocket_knn5_789": {
+    "val_auroc": 0.7243848748909122,
+    "test_auroc": 0.653658211984429
+   },
+   "minirocket_knn5_1011": {
+    "val_auroc": 0.7412788350070988,
+    "test_auroc": 0.6377837789878781
+   }
+  }
+ }
+}
