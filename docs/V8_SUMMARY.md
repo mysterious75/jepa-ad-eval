@@ -1,0 +1,8 @@
+# V8 summary (2026-12-23)
+
+1. Bias fixes changed winners: the deployable self-baseline (first-N windows) is now the dataset best on XJTU-SY (0.868) and battery (0.725); per-unit AUROC shrinks the raw-kNN deficit (XJTU raw 0.922 vs self 0.949); the pooled margin is -0.105 [-0.175, -0.035] outside C-MAPSS and -0.037 [-0.115, 0.041] with C-MAPSS included.
+2. Synthetic study: the self-baseline won all 279 runs, partly by a temporal-drift artifact (AUROC 0.699 with no degradation at all); context residual and random encoder never won, and unseen regimes did not rescue context conditioning.
+3. JEPA wins nowhere new: paired JEPA - random encoder is -0.068 [-0.157, -0.025] on XJTU-SY and -0.182 [-0.267, -0.089] on battery, positive only on FD002 and never CI-backed on external data; foundation-model embeddings (MOMENT-1-base, zero-shot) ran after the sweep and scored 0.45-0.53 on all five external datasets - at chance, never beating cheap baselines.
+4. PRONOSTIA-full (17 bearings, 3 conditions): self 0.813 best - the pre-registered rule's prediction hit, but the rule predicts self everywhere so that hit is uninformative; the rule does not explain C-MAPSS, where the conditional residual wins (0.9235 / 0.9636).
+5. Paper readiness: PAPER_DRAFT is complete for the evidence obtained, but blocked on foundation-model embeddings, the full synthetic method set, Paderborn/TEP/SCADA data, and the release folder - all queued in docs/QUEUE.md.
+6. Top 5 next steps: (i) MOMENT/Chronos embeddings in a numpy-compatible env; (ii) full synthetic sweep with JEPA/AE/IForest; (iii) Paderborn multi-bearing + TEP + wind SCADA; (iv) JEPA geometry interventions on FD004; (v) calibration + release package.

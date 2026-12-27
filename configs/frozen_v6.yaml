@@ -1,0 +1,17 @@
+# Frozen configuration for Night-7 replication. Do not change after seeing fold results.
+# scripts/frozen_config.py verifies the sha256 of the canonical fields below.
+frozen:
+  bank_size: 250
+  k: 20
+  metric: euclid
+  pooling: mean
+  encoder: ema_target
+  epoch_rule: val_strict_auroc_target_knn5
+  epoch_grid_fd002: [5, 10, 20]
+  epoch_grid_fd004: [5, 10, 20, 30]
+  bank_grid: [100, 250, 500, 1000, 2000, all]
+  k_grid: [1, 3, 5, 10, 20]
+  bank_compositions: [stride4, regimebal]
+  n_folds: 5
+  fold_split: "70/15/15 of train engines, seed 42+fold"
+  bootstrap_B: 2000

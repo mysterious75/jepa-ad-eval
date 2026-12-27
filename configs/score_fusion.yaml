@@ -1,0 +1,4 @@
+# Locked Phase 4 fusion weights (val-optimized)
+target_surprise_ema: 0.3
+target_knn5: 0.1
+pred_error_ema: 0.6

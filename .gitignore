@@ -1,0 +1,107 @@
+# Python / environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.venv*/
+venv/
+.env
+.env.*
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Data (local only; keep metadata/manifests)
+data/*
+!data/external/
+!data/manifest.md
+!data/external/MANIFEST.md
+!data/external/README.md
+data/external/*
+!data/external/MANIFEST.md
+!data/external/README.md
+data/raw/
+data/audit2/
+data/processed*/
+data/checkpoints/
+data/exports/
+data/*.npz
+data/*.csv
+*.npz
+*.h5
+*.hdf5
+*.rar
+
+# Models and checkpoints (never commit weights)
+models/
+checkpoints/
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+
+# Logs and temporary outputs
+logs/
+*.log
+*.err
+*.out
+*.pid
+*.aux
+*.bbl
+*.blg
+*.tmp
+pip_out.txt
+pip_err.txt
+pip_pid.txt
+pytest_out.txt
+pytest_err.txt
+pytest_pid.txt
+missfont.log
+
+# Secrets and personal data (never commit)
+kaggle.json
+.kaggle/
+pass.txt
+*.key
+*.pem
+*.p8
+*.token
+*.bak
+.netrc
+
+# Build artifacts and caches
+dist/
+build/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+tmp/
+temp/
+
+# Local datasets / raw uploads / quarantined areas
+kaggle/
+release/
+release.zip
+*.tar.gz
+*.zip
+paper_icphm/
+docs/release/
+docs/TIMELOG.md
+docs/OWNER_REVIEW.md
+docs/*_LOG.md
+docs/internal/
+research/
+
+# Local experiment artifacts
+artifacts/
+reports/local/

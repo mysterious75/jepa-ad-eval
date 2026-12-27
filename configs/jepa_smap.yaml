@@ -1,0 +1,75 @@
+data:
+  raw_dir: data/raw/CMAPSS
+  processed_dir: data/processed_smap
+  split_file: data/processed/fixed_split_smap.json
+  subset: SMAP
+  context_len: 80
+  future_len: 20
+  stride: 40
+  healthy_rul: 125
+  anomaly_rul: 60
+  split_seed: 42
+  train_engines: 180
+  val_engines: 40
+  test_engines: 40
+  constant_std: 0.01
+
+model:
+  patch_size: 4
+  embed_dim: 256
+  encoder_depth: 6
+  nhead: 8
+  dim_feedforward: 1024
+  predictor_depth: 2
+  n_future: 5
+  dropout: 0.0
+  n_conditions: 3
+  horizons: [5, 10, 20]
+
+train:
+  batch_size: 64
+  lr_context: 1.0e-4
+  lr_predictor: 5.0e-4
+  warmup_epochs: 5
+  total_epochs: 60
+  min_epochs: 20
+  patience: 15
+  ema_momentum: 0.996
+  weight_decay: 0.05
+  grad_clip: 1.0
+  lambda_reg: 0.05
+  regularizer: sigreg
+  sadl_output_regularizer: sigreg
+  lambda_sadl: 0.1
+  sadl_snr: 9.0
+  sadl_demand_alpha: 0.0
+  lambda_cov: 0.076
+  nan_recovery: true
+  max_minutes: null
+  log_jsonl: logs/night2_smap.jsonl
+  pretrain_min_rul: 60
+  seed: 42
+  log_every: 10
+  checkpoint_every: 10
+  probe_every: 5
+  device: auto
+  num_workers: 0
+
+eval:
+  threshold_quantile: 0.995
+  threshold_strategy: f1_optimal
+  horizons: [5, 10, 20]
+  cycles_per_day: null
+
+serving:
+  checkpoint: data/checkpoints/best.pt
+  api_key_env: JEPA_API_KEY
+
+alerting:
+  alert_threshold: null
+  clear_threshold: null
+  consecutive_hits: 3
+  consecutive_clears: 2
+  cooldown_seconds: 3600
+  output_jsonl: data/alerts.jsonl
+

@@ -1,0 +1,19 @@
+﻿# Release checklist
+- [x] Latest test suite passed: 132 tests, 3 warnings
+- [x] audit_numbers green (6 score files recomputed)
+- [x] verify_all green
+- [x] NUMBER_TRACE.csv lists decimal-token candidates; **not** proof of each claim
+- [x] `check_headline_numbers.py` validates 35 selected headline values by explicit keys; `review_recompute.json` stores corrected deployable meta and post-hoc baselines
+- [ ] Full claim-by-claim numerical verification and public reproduction remain outstanding
+- [x] CLAIM_TEXT_AUDIT.md (22 rows incl. reviewer corrections)
+- [x] CITATION_AUDIT.md (21 verified entries)
+- [x] SCOUT2_SOURCES.md (20 verified sources + state-of-JEPA paragraph)
+- [x] RELEASE_CHECKLIST.md
+- [x] LEGAL_CHECKLIST.md (21 flagged items, no legal conclusions)
+- [x] OWNER_REVIEW.md (decisions, 15 facts, risks, commands, do-not-claim)
+- [x] ARCHIVE_STEPS.md
+- [x] PUBLISH_OPTIONS.md (verification date 2026-12-24)
+- [x] Refreshed release archives/checksums; scanned nested archives for excluded data/private files
+- [x] final.pdf (6 pp), anonymized.pdf (5 pp), supplementary.pdf (3 pp), source.zip, references.bib
+- [x] Post-review fixes applied: self-oracle description, deployable non-nested meta, nested PRON disclosure, post-hoc C-MAPSS baselines, softened data-class claim, MOMENT supplement caveat
+- [ ] Owner: personally review manuscript; fill city/country/contact email; confirm AI disclosure with venue; decide paper/figure licence and venue

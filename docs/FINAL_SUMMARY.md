@@ -1,0 +1,8 @@
+# Final summary (2026-12-23)
+
+1. Changed after the integrity sweep: only the milling numbers (raw AE magnitudes up to 1e34 overflowed the LSTM-AE; log1p fixed it - self-baseline 0.821 is now best, earlier MiniRocket 0.838 is superseded). The N-CMAPSS numbers changed in the previous run (bank fix): 0.945 raw / 0.941 residual / 0.958 random. Audits 0a-0d pass; verify_all green.
+2. Newly completed data: PRONOSTIA full 17 bearings / 3 conditions (3.0 GB; feature extraction still running at session end - gauntlet pending), Paderborn B01 (1 bearing, not evaluable with unit-level splits). XJTU full, N-CMAPSS subsets, wind SCADA, TEP not obtained (speed / forms / time).
+3. The no-free-lunch thesis holds in the weak form: the winner depends on the data class (bearings -> self-baseline, battery/N-CMAPSS -> random encoder, C-MAPSS -> conditional residual). Pooled context-residual margin -0.129 [-0.197, -0.062], I2 85%. Context R2 vs margin rho 0.60, permutation p 0.42 (n=4) - nothing proven about what predicts the winner.
+4. No data class shows JEPA or foundation models beating cheap baselines (foundation models not run - cut). JEPA only beat cheap baselines on FD002 of C-MAPSS.
+5. Paper: docs/PAPER_DRAFT.md is a first full draft; the multi-dataset evidence is complete for 6 datasets, the PRONOSTIA-full gauntlet is pending, and the release folder / latency benchmark are not done.
+6. Next: finish the PRONOSTIA-full gauntlet; XJTU full via a scheduled download; Paderborn multi-bearing subset; wind SCADA; foundation-model embeddings (MOMENT) once a GPU kernel is available; port the reversal test to a second dataset.

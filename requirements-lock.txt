@@ -1,0 +1,22 @@
+# Exact versions of the direct dependencies in the Night-5 environment
+# (Python 3.13.5, Windows). Regenerate with: pip freeze > requirements-lock.txt
+# Range requirements remain in requirements.txt for portability.
+torch==2.11.0
+numpy==2.4.4
+pandas==3.0.3
+scikit-learn==1.8.0
+scipy==1.17.1
+fastapi==0.138.0
+uvicorn==0.49.0
+pydantic==2.11.7
+PyYAML==6.0.3
+httpx==0.28.1
+onnx==1.21.0
+onnxruntime==1.26.0
+pytest==9.1.1
+# Night-4/5 extras (fairness closure and TSB-AD zoo)
+sktime==1.3.0
+stumpy==1.14.1
+dtaianomaly==0.6.0
+pycatch22==1.0.2
+matplotlib==3.10.8

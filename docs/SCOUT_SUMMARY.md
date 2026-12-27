@@ -1,0 +1,7 @@
+# Scout summary (2026-12-23)
+
+1. Why N-CMAPSS failed: not an implementation artifact. With the corrected train bank the residual is 0.941 vs raw 0.945 and random encoder 0.958 (CIs exclude zero); GBM/MLP f and flight-phase context are worse than per-regime means; the held-out-regime probe still collapses (0.59). The failure is the idea on this data (weak per-regime reference over 150k-1M-cycle units, slow global drift).
+2. New datasets run: XJTU-SY bearings (8 units, 2 conditions), PRONOSTIA bearings (7 units, 1 condition), NASA battery (34 cells, 5 temperatures), NASA milling (16 tools, 8 cutting conditions).
+3. What won: per-unit self-baseline on both bearing sets (0.814 / 0.908), random encoder on battery (0.708), MiniRocket on milling (0.838) - all CI-backed over raw kNN; no context-conditioned method (residual or z-score) beat the best cheap baseline on any of the 4.
+4. Does context conditioning generalize beyond C-MAPSS? No - 0 of 4 new datasets pass the pre-registered criterion; the claim stays C-MAPSS-only. Learned (JEPA) representations beat cheap baselines only on C-MAPSS FD002.
+5. Next steps: (a) Paderborn time-varying via a per-bearing subset (152 GB total, needs a subset plan); (b) XJTU/FEMTO full mirrors for all 3 operating conditions (current mirrors are partial); (c) wind-turbine SCADA (Kelmarsh/Penmanshiel) for real ambient context; (d) foundation-model embeddings (MOMENT/Chronos) as the next method family; (e) Tennessee Eastman (Dataverse) if access is quick.
