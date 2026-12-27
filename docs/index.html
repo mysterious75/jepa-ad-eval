@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An honest negative and methodological benchmark comparing 1D-JEPA with physics-residual and simple healthy-reference baselines for time-series anomaly detection.">
+  <meta name="theme-color" content="#f7f5ef">
+  <title>JEPA vs. Physics Residual — Honest Benchmarks</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="#top">jepa-ad-eval</a>
+      <nav aria-label="Section navigation">
+        <a href="#method">Method</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="#takeaways">Takeaways</a>
+        <a href="#reproduce">Reproduce</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" id="top">
+      <p class="eyebrow">Negative result · methodological benchmark</p>
+      <h1>Context-conditioned residual detection, evaluated honestly.</h1>
+      <p class="lede">An honest negative / methodological benchmark comparing <strong>1D-JEPA</strong> against physics-residual and simple healthy-reference baselines under information-matched, leakage-controlled evaluation.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="https://github.com/mysterious75/jepa-ad-eval">View on GitHub</a>
+        <a class="btn" href="#reproduce">Reproduce Results</a>
+        <span class="badge verified"><span class="dot"></span>Fresh-Clone Verified</span>
+      </div>
+      <div class="hero-rule"></div>
+      <div class="hero-meta">
+        <span>Static · dependency-free · no tracking</span>
+        <span><a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/README.md">README</a></span>
+        <span><a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/PROTOCOL.md">Protocol</a></span>
+        <span><a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/data/external/readme_results.json">Aggregate JSON</a></span>
+      </div>
+    </section>
+
+    <section id="method" class="wrap section">
+      <div class="section-head">
+        <p class="kicker">How it works</p>
+        <h2>A pre-specified pipeline, not a leaderboard claim.</h2>
+        <p class="section-intro">Every compared method sees the same splits, normalization, reference bank grid, and selection rule. The honest result is deflationary: simple baselines are hard to beat, and JEPA’s edge does not generalize.</p>
+      </div>
+      <figure class="diagram-shell">
+        <svg class="diagram diagram-wide" viewBox="0 0 1100 210" role="img" aria-labelledby="arch-wide-title"><title id="arch-wide-title">Evaluation architecture: raw time-series, engine-disjoint splits, strict clear mask, models, validation-only threshold and paired unit bootstrap</title><defs><marker id="arrowW" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow-head" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><rect class="box" x="14" y="38" width="192" height="132" rx="10"/>
+<text class="tag" x="29" y="63">INPUT</text>
+<text class="title" x="29" y="87">Raw Time-Series</text>
+<text class="sub" x="29" y="105">multi-sensor windows</text><line class="arrow" x1="210" y1="104" x2="230" y2="104" marker-end="url(#arrowW)"/><rect class="box" x="234" y="38" width="192" height="132" rx="10"/>
+<text class="tag" x="249" y="63">SPLITS</text>
+<text class="title" x="249" y="87">Engine-Disjoint Splits</text>
+<text class="sub" x="249" y="105">train-only norm</text><line class="arrow" x1="430" y1="104" x2="450" y2="104" marker-end="url(#arrowW)"/><rect class="box" x="454" y="38" width="192" height="132" rx="10"/>
+<text class="tag" x="469" y="63">LABELS</text>
+<text class="title" x="469" y="87">Strict Clear Mask</text>
+<text class="sub" x="469" y="105">ambiguous excluded</text><line class="arrow" x1="650" y1="104" x2="670" y2="104" marker-end="url(#arrowW)"/><rect class="box" x="674" y="38" width="192" height="132" rx="10"/>
+<text class="tag" x="689" y="63">MODELS</text>
+<text class="title" x="689" y="87">Models</text>
+<text class="sub" x="689" y="105">1D-JEPA / Physics Residual</text>
+<text class="sub" x="689" y="121">Random / selfN / IF / LSTM-AE</text><line class="arrow" x1="870" y1="104" x2="890" y2="104" marker-end="url(#arrowW)"/><rect class="box" x="894" y="38" width="192" height="132" rx="10"/>
+<text class="tag" x="909" y="63">DECISION</text>
+<text class="title" x="909" y="87">Validation-Only</text>
+<text class="sub" x="909" y="105">Threshold + paired</text>
+<text class="sub" x="909" y="121">unit bootstrap</text></svg>
+        <svg class="diagram diagram-narrow" viewBox="0 0 480 624" role="img" aria-labelledby="arch-narrow-title"><title id="arch-narrow-title">Evaluation architecture: raw time-series, engine-disjoint splits, strict clear mask, models, validation-only threshold and paired unit bootstrap</title><defs><marker id="arrowN" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow-head" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><rect class="box" x="28" y="10" width="424" height="108" rx="10"/>
+<text class="tag" x="43" y="35">INPUT</text>
+<text class="title" x="43" y="59">Raw Time-Series</text>
+<text class="sub" x="43" y="77">multi-sensor windows</text><line class="arrow" x1="240" y1="120" x2="240" y2="130" marker-end="url(#arrowN)"/><rect class="box" x="28" y="134" width="424" height="108" rx="10"/>
+<text class="tag" x="43" y="159">SPLITS</text>
+<text class="title" x="43" y="183">Engine-Disjoint Splits</text>
+<text class="sub" x="43" y="201">train-only norm</text><line class="arrow" x1="240" y1="244" x2="240" y2="254" marker-end="url(#arrowN)"/><rect class="box" x="28" y="258" width="424" height="108" rx="10"/>
+<text class="tag" x="43" y="283">LABELS</text>
+<text class="title" x="43" y="307">Strict Clear Mask</text>
+<text class="sub" x="43" y="325">ambiguous excluded</text><line class="arrow" x1="240" y1="368" x2="240" y2="378" marker-end="url(#arrowN)"/><rect class="box" x="28" y="382" width="424" height="108" rx="10"/>
+<text class="tag" x="43" y="407">MODELS</text>
+<text class="title" x="43" y="431">Models</text>
+<text class="sub" x="43" y="449">1D-JEPA / Physics Residual</text>
+<text class="sub" x="43" y="465">Random / selfN / IF / LSTM-AE</text><line class="arrow" x1="240" y1="492" x2="240" y2="502" marker-end="url(#arrowN)"/><rect class="box" x="28" y="506" width="424" height="108" rx="10"/>
+<text class="tag" x="43" y="531">DECISION</text>
+<text class="title" x="43" y="555">Validation-Only</text>
+<text class="sub" x="43" y="573">Threshold + paired</text>
+<text class="sub" x="43" y="589">unit bootstrap</text></svg>
+        <figcaption>Five-stage evaluation pipeline. C-MAPSS uses engine-disjoint splits and strict clear-mask labels; external gauntlets use unit-disjoint folds and the life-fraction proxy labels disclosed below.</figcaption>
+      </figure>
+    </section>
+
+    <section id="benchmark" class="wrap section">
+      <div class="section-head">
+        <p class="kicker">Verified benchmark</p>
+        <h2>Simple baselines win more often than the learned encoder.</h2>
+        <p class="section-intro">All values below are generated from committed aggregate JSONs (<code>data/external/readme_results.json</code> and checked-in aggregate files); no metric is hand-typed. Bold marks the highest stored AUROC in a row—not a significance claim.</p>
+      </div>
+      <div class="badge-row">
+        <span class="badge verified"><span class="dot"></span>Fresh-Clone Verified</span>
+<span class="badge">Strict clear-mask · C-MAPSS</span>
+<span class="badge">External label: f &gt; 0.5 (proxy)</span>
+<span class="badge">N-CMAPSS paired CIs</span>
+      </div>
+
+      <div class="chart-grid" aria-label="C-MAPSS AUROC comparison bars">
+        <div class="chart-card"><div class="chart-title"><h3>C-MAPSS FD002</h3><span>strict clear mask</span></div><div class="bar-row"><div class="bar-label">JEPA</div><div class="bar-track" role="img" aria-label="C-MAPSS FD002 JEPA AUROC 0.8469"><div class="bar-fill bar-jepa" style="width: 84.6879%"></div></div><div class="bar-value">0.8469</div></div><div class="bar-row"><div class="bar-label">Physics residual</div><div class="bar-track" role="img" aria-label="C-MAPSS FD002 Physics residual AUROC 0.9235"><div class="bar-fill bar-residual" style="width: 92.3515%"></div></div><div class="bar-value">0.9235</div></div><div class="bar-row"><div class="bar-label">Healthy-mean last-row</div><div class="bar-track" role="img" aria-label="C-MAPSS FD002 Healthy-mean last-row AUROC 0.9266"><div class="bar-fill bar-healthy" style="width: 92.6636%"></div></div><div class="bar-value">0.9266</div></div><div class="bar-row"><div class="bar-label">Random encoder</div><div class="bar-track" role="img" aria-label="C-MAPSS FD002 Random encoder AUROC 0.7601"><div class="bar-fill bar-random" style="width: 76.0076%"></div></div><div class="bar-value">0.7601</div></div></div><div class="chart-card"><div class="chart-title"><h3>C-MAPSS FD004</h3><span>strict clear mask</span></div><div class="bar-row"><div class="bar-label">JEPA</div><div class="bar-track" role="img" aria-label="C-MAPSS FD004 JEPA AUROC 0.8021"><div class="bar-fill bar-jepa" style="width: 80.2122%"></div></div><div class="bar-value">0.8021</div></div><div class="bar-row"><div class="bar-label">Physics residual</div><div class="bar-track" role="img" aria-label="C-MAPSS FD004 Physics residual AUROC 0.9636"><div class="bar-fill bar-residual" style="width: 96.3614%"></div></div><div class="bar-value">0.9636</div></div><div class="bar-row"><div class="bar-label">Healthy-mean last-row</div><div class="bar-track" role="img" aria-label="C-MAPSS FD004 Healthy-mean last-row AUROC 0.9566"><div class="bar-fill bar-healthy" style="width: 95.6552%"></div></div><div class="bar-value">0.9566</div></div><div class="bar-row"><div class="bar-label">Random encoder</div><div class="bar-track" role="img" aria-label="C-MAPSS FD004 Random encoder AUROC 0.8354"><div class="bar-fill bar-random" style="width: 83.5410%"></div></div><div class="bar-value">0.8354</div></div></div>
+      </div>
+
+      <div class="table-card table-side">
+        <div class="table-heading">
+          <h3>Side-by-side AUROC comparison</h3>
+          <p>Pooled AUROC · higher is better · <span class="tag">strict</span> C-MAPSS clear mask · <span class="tag">proxy</span> external life-fraction</p>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Dataset</th><th class="num">JEPA</th><th class="num">Physics residual</th><th class="num">Random encoder</th><th class="num">Healthy-mean / selfN</th><th class="num">Isolation Forest</th><th class="num">LSTM-AE</th></tr></thead>
+            <tbody>
+              <tr><td class="dataset" data-label="Dataset">C-MAPSS FD002 <span class="tag">strict</span></td><td class="num" data-label="JEPA">0.8469</td><td class="num" data-label="Physics residual">0.9235</td><td class="num" data-label="Random encoder">0.7601</td><td class="num best" data-label="Healthy-mean / selfN">0.9266</td><td class="num" data-label="Isolation Forest">0.5138</td><td class="num" data-label="LSTM-AE">0.4938</td></tr>
+<tr><td class="dataset" data-label="Dataset">C-MAPSS FD004 <span class="tag">strict</span></td><td class="num" data-label="JEPA">0.8021</td><td class="num best" data-label="Physics residual">0.9636</td><td class="num" data-label="Random encoder">0.8354</td><td class="num" data-label="Healthy-mean / selfN">0.9566</td><td class="num" data-label="Isolation Forest">0.5115</td><td class="num" data-label="LSTM-AE">0.4760</td></tr>
+<tr><td class="dataset" data-label="Dataset">N-CMAPSS DS02-006 <span class="tag">RUL</span></td><td class="num na" data-label="JEPA">n/a</td><td class="num" data-label="Physics residual">0.9411</td><td class="num best" data-label="Random encoder">0.9580</td><td class="num na" data-label="Healthy-mean / selfN">n/a</td><td class="num na" data-label="Isolation Forest">n/a</td><td class="num na" data-label="LSTM-AE">n/a</td></tr>
+<tr><td class="dataset" data-label="Dataset">XJTU-SY <span class="tag">proxy</span></td><td class="num" data-label="JEPA">0.7004</td><td class="num" data-label="Physics residual">0.6975</td><td class="num" data-label="Random encoder">0.7688</td><td class="num best" data-label="Healthy-mean / selfN">0.8677</td><td class="num" data-label="Isolation Forest">0.7018</td><td class="num" data-label="LSTM-AE">0.6339</td></tr>
+<tr><td class="dataset" data-label="Dataset">XJTU-SY-10 <span class="tag">proxy</span></td><td class="num na" data-label="JEPA">n/a</td><td class="num" data-label="Physics residual">0.7009</td><td class="num" data-label="Random encoder">0.7197</td><td class="num best" data-label="Healthy-mean / selfN">0.7275</td><td class="num" data-label="Isolation Forest">0.5939</td><td class="num" data-label="LSTM-AE">0.7200</td></tr>
+<tr><td class="dataset" data-label="Dataset">PRONOSTIA-7 <span class="tag">proxy</span></td><td class="num" data-label="JEPA">0.7960</td><td class="num" data-label="Physics residual">0.7608</td><td class="num" data-label="Random encoder">0.7718</td><td class="num best" data-label="Healthy-mean / selfN">0.8462</td><td class="num" data-label="Isolation Forest">0.8012</td><td class="num" data-label="LSTM-AE">0.7528</td></tr>
+<tr><td class="dataset" data-label="Dataset">PRONOSTIA-full <span class="tag">proxy</span></td><td class="num" data-label="JEPA">0.6401</td><td class="num" data-label="Physics residual">0.7297</td><td class="num" data-label="Random encoder">0.7219</td><td class="num" data-label="Healthy-mean / selfN">0.7065</td><td class="num best" data-label="Isolation Forest">0.7753</td><td class="num" data-label="LSTM-AE">0.6944</td></tr>
+<tr><td class="dataset" data-label="Dataset">Battery <span class="tag">proxy</span></td><td class="num" data-label="JEPA">0.5253</td><td class="num" data-label="Physics residual">0.5727</td><td class="num" data-label="Random encoder">0.7078</td><td class="num best" data-label="Healthy-mean / selfN">0.7250</td><td class="num" data-label="Isolation Forest">0.5239</td><td class="num" data-label="LSTM-AE">0.4137</td></tr>
+<tr><td class="dataset" data-label="Dataset">Milling <span class="tag">proxy</span></td><td class="num" data-label="JEPA">0.6752</td><td class="num" data-label="Physics residual">0.5897</td><td class="num best" data-label="Random encoder">0.7778</td><td class="num" data-label="Healthy-mean / selfN">0.6111</td><td class="num" data-label="Isolation Forest">0.4487</td><td class="num" data-label="LSTM-AE">0.7094</td></tr>
+<tr><td class="dataset" data-label="Dataset">SMD (raw/EDMD detail) <span class="tag">test_labels</span></td><td class="num na" data-label="JEPA">n/a</td><td class="num best" data-label="Physics residual">0.7193</td><td class="num na" data-label="Random encoder">n/a</td><td class="num na" data-label="Healthy-mean / selfN">n/a</td><td class="num na" data-label="Isolation Forest">n/a</td><td class="num na" data-label="LSTM-AE">n/a</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="rule-list">
+          <li><strong>C-MAPSS labels:</strong> strict clear mask (anomaly RUL&lt;60; healthy RUL&gt;125; ambiguous excluded)</li>
+          <li><strong>N-CMAPSS labels:</strong> per-fold RUL&lt;min(60,0.25*max train RUL); train-only thresholds</li>
+          <li><strong>External gauntlets:</strong> life-fraction proxy f&gt;0.5 (not physical fault onset)</li>
+          <li><strong>SMD labels:</strong> provided test_label; 100-cycle windows, stride 50</li>
+        </ul>
+        <p class="table-note">n/a means no stored value for that protocol, not a zero. JEPA C-MAPSS is the <code>infofair</code> fold artifact; separate five-seed fair values appear in the paired-evidence cards. JEPA external is a one-seed, five-epoch adapter run; other external columns are gauntlet methods. LSTM-AE external is the lightweight gauntlet autoencoder. Oracle <code>self</code> is excluded from winners and cheap baselines.</p>
+      </div>
+
+      <div class="table-card table-winner">
+        <div class="table-heading">
+          <h3>Deployable-winner uncertainty summary</h3>
+          <p>Preserved winner/cheap table · uncertainty where stored</p>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Dataset</th><th>Winner (deployable)</th><th class="num">AUROC [uncertainty]</th><th>Best cheap baseline (AUROC)</th><th class="num">Margin</th></tr></thead>
+            <tbody>
+              <tr><td class="dataset" data-label="Dataset">C-MAPSS FD002</td><td data-label="Winner">residual 1b_regmean</td><td class="num" data-label="AUROC [uncertainty]">0.9235 <span class='muted'>· folds 0.9357 ± 0.0044 (n=5)</span></td><td data-label="Best cheap baseline">random encoder (plain) <span class="num">(0.7601)</span></td><td class="num pos" data-label="Margin">+0.1634</td></tr><tr><td class="dataset" data-label="Dataset">C-MAPSS FD004</td><td data-label="Winner">residual 1b_regmean</td><td class="num" data-label="AUROC [uncertainty]">0.9636 <span class='muted'>· folds 0.9646 ± 0.0076 (n=5)</span></td><td data-label="Best cheap baseline">random encoder (ops concat) <span class="num">(0.8354)</span></td><td class="num pos" data-label="Margin">+0.1282</td></tr><tr><td class="dataset" data-label="Dataset">N-CMAPSS DS02-006</td><td data-label="Winner">random encoder</td><td class="num" data-label="AUROC [uncertainty]">0.9580 <span class='muted'>· no absolute CI stored</span></td><td data-label="Best cheap baseline">random encoder <span class="num">(0.9580)</span></td><td class="num" data-label="Margin">+0.0000</td></tr><tr><td class="dataset" data-label="Dataset">XJTU-SY</td><td data-label="Winner">first-N self-reference</td><td class="num" data-label="AUROC [uncertainty]">0.8677 <span class='muted'>· CI 0.7923–0.9591</span></td><td data-label="Best cheap baseline">first-N self-reference <span class="num">(0.8677)</span></td><td class="num" data-label="Margin">+0.0000</td></tr><tr><td class="dataset" data-label="Dataset">XJTU-SY-10</td><td data-label="Winner">first-N self-reference</td><td class="num" data-label="AUROC [uncertainty]">0.7275 <span class='muted'>· CI 0.6300–0.8558</span></td><td data-label="Best cheap baseline">first-N self-reference <span class="num">(0.7275)</span></td><td class="num" data-label="Margin">+0.0000</td></tr><tr><td class="dataset" data-label="Dataset">PRONOSTIA-7</td><td data-label="Winner">first-N self-reference</td><td class="num" data-label="AUROC [uncertainty]">0.8462 <span class='muted'>· CI 0.7680–0.9356</span></td><td data-label="Best cheap baseline">first-N self-reference <span class="num">(0.8462)</span></td><td class="num" data-label="Margin">+0.0000</td></tr><tr><td class="dataset" data-label="Dataset">PRONOSTIA-full</td><td data-label="Winner">isolation forest</td><td class="num" data-label="AUROC [uncertainty]">0.7753 <span class='muted'>· CI 0.6550–0.8721</span></td><td data-label="Best cheap baseline">PCA <span class="num">(0.7296)</span></td><td class="num pos" data-label="Margin">+0.0457</td></tr><tr><td class="dataset" data-label="Dataset">Battery</td><td data-label="Winner">first-N self-reference</td><td class="num" data-label="AUROC [uncertainty]">0.7250 <span class='muted'>· CI 0.6644–0.7895</span></td><td data-label="Best cheap baseline">first-N self-reference <span class="num">(0.7250)</span></td><td class="num" data-label="Margin">+0.0000</td></tr><tr><td class="dataset" data-label="Dataset">Milling</td><td data-label="Winner">random encoder</td><td class="num" data-label="AUROC [uncertainty]">0.7778 <span class='muted'>· CI 0.5476–0.9444</span></td><td data-label="Best cheap baseline">random encoder <span class="num">(0.7778)</span></td><td class="num" data-label="Margin">+0.0000</td></tr><tr><td class="dataset" data-label="Dataset">SMD</td><td data-label="Winner">raw sensor window</td><td class="num" data-label="AUROC [uncertainty]">0.7255 <span class='muted'>· machines 0.8421 ± 0.1132 (n=28)</span></td><td data-label="Best cheap baseline">raw sensor window <span class="num">(0.7255)</span></td><td class="num" data-label="Margin">+0.0000</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">External winner CIs are deterministic unit-level bootstrap intervals from stored aggregate uncertainty artifacts. C-MAPSS uncertainty is fold mean ± sample standard deviation. NCMAPSS has no absolute test CI stored; its paired differences are shown below.</p>
+      </div>
+
+      <div class="evidence-grid">
+        <div class="evidence-card">
+          <h3>C-MAPSS paired margins</h3>
+          <div class="metric-list">
+            <div class="metric-row"><span class="metric-label">FD002 residual − JEPA</span><span class="metric-value pos">+0.0776 [0.0297, 0.1292]</span></div><div class="metric-row"><span class="metric-label">FD004 residual − JEPA</span><span class="metric-value pos">+0.1606 [0.1115, 0.2125]</span></div><div class="metric-row"><span class="metric-label">FD002 residual − healthy-mean</span><span class="metric-value neg">-0.0031 [-0.0109, 0.0044]</span></div><div class="metric-row"><span class="metric-label">FD004 residual − healthy-mean</span><span class="metric-value pos">+0.0070 [0.0026, 0.0116]</span></div>
+          </div>
+        </div>
+        <div class="evidence-card">
+          <h3>N-CMAPSS paired CIs</h3>
+          <div class="metric-list">
+            <div class="metric-row"><span class="metric-label">residual − raw</span><span class="metric-value neg">-0.0036 [-0.0042, -0.0031]</span></div><div class="metric-row"><span class="metric-label">residual − random</span><span class="metric-value neg">-0.0173 [-0.0250, -0.0108]</span></div>
+          </div>
+          <p class="table-note">Residual is below both raw and random encoder on N-CMAPSS; intervals exclude zero.</p>
+        </div>
+        <div class="evidence-card">
+          <h3>External JEPA vs random encoder</h3>
+          <div class="metric-list">
+            <div class="metric-row"><span class="metric-label">XJTU-SY: JEPA − random</span><span class="metric-value neg">-0.0683 [-0.1569, -0.0246]</span></div><div class="metric-row"><span class="metric-label">Battery: JEPA − random</span><span class="metric-value neg">-0.1825 [-0.2667, -0.0890]</span></div><div class="metric-row"><span class="metric-label">PRONOSTIA-7: JEPA − random</span><span class="metric-value pos">+0.0242 [-0.0130, 0.0633]</span></div><div class="metric-row"><span class="metric-label">Milling: JEPA − random</span><span class="metric-value neg">-0.1026 [-0.2750, 0.0714]</span></div>
+          </div>
+        </div>
+        <div class="evidence-card">
+          <h3>Five-seed fairness (C-MAPSS)</h3>
+          <div class="metric-list">
+            <div class="metric-row"><span class="metric-label">FD002 JEPA best mode</span><span class="metric-value">0.7821 ± 0.0354</span></div><div class="metric-row"><span class="metric-label">FD002 LSTM-AE</span><span class="metric-value">0.4938 ± 0.0322</span></div><div class="metric-row"><span class="metric-label">FD002 paired p</span><span class="metric-value">0.0002</span></div><div class="metric-row"><span class="metric-label">FD004 JEPA target-kNN</span><span class="metric-value">0.7886 ± 0.0816</span></div><div class="metric-row"><span class="metric-label">FD004 LSTM-AE</span><span class="metric-value">0.4760 ± 0.0038</span></div><div class="metric-row"><span class="metric-label">FD004 paired p</span><span class="metric-value">0.0010</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cost-grid">
+        <div class="cost-card">
+          <h3>Parameter counts</h3>
+          <div class="metric-list">
+            <div class="metric-row"><span class="metric-label">JEPA FD002/FD004</span><span class="metric-value">12,156,419 total · 7,396,611 trainable · 20 features</span></div><div class="metric-row"><span class="metric-label">JEPA FD001</span><span class="metric-value">12,144,131 total · 7,390,467 trainable · 14 features</span></div><div class="metric-row"><span class="metric-label">LSTM-AE fair decoder</span><span class="metric-value">127,348 · 20 features</span></div><div class="metric-row"><span class="metric-label">Gauntlet LSTM-AE</span><span class="metric-value">4,462 / 4,786 / 4,948 · 14 / 18 / 20 features</span></div>
+          </div>
+          <p class="table-note">Physics residual has no learned weights (train reference statistics and kNN bank only).</p>
+        </div>
+        <div class="cost-card">
+          <h3>Runtime &amp; measurement caveats</h3>
+          <div class="metric-list">
+            <div class="metric-row"><span class="metric-label">FD002 JEPA training</span><span class="metric-value">18.14 ± 0.39 min/seed</span></div><div class="metric-row"><span class="metric-label">FD002 LSTM-AE training</span><span class="metric-value">3.54 ± 0.24 min/seed</span></div><div class="metric-row"><span class="metric-label">Residual detector bench</span><span class="metric-value">35.01 ± 3.07 ms · peak 10.88 MB · 10 runs / 4209 windows</span></div><div class="metric-row"><span class="metric-label">Distance demo</span><span class="metric-value">52.45 ms/1k · 1562.5 KB bank</span></div><div class="metric-row"><span class="metric-label">St7 bench</span><span class="metric-value">43.82 ± 4.06 ms/1k</span></div>
+          </div>
+          <p class="table-note">FD004 training-time aggregate is not stored. No JEPA inference-latency artifact exists; the distance demo is a raw-window detector, not the context-conditioned residual or JEPA. These are CPU measurements, not production latency claims.</p>
+        </div>
+      </div>
+      <p class="table-note">IF-in-cheap sensitivity: PRONOSTIA-full isolation forest = 0.7753 vs PCA = 0.7296. If Isolation Forest is counted as a cheap baseline, the PRONOSTIA-full winner is itself cheap and the winner-minus-cheap margin is zero by construction.</p>
+    </section>
+
+    <section id="takeaways" class="wrap section">
+      <div class="section-head">
+        <p class="kicker">Takeaways &amp; limitations</p>
+        <h2>What survives scrutiny—and what does not.</h2>
+      </div>
+      <div class="cards">
+        <article class="takeaway-card">
+          <p class="card-kicker">Leakage controls</p>
+          <h3>Selection never sees test labels.</h3>
+          <p>Normalization and kNN banks come from train units only; splits are engine-/unit-disjoint; thresholds and score-mode selection use validation only; intervals resample whole units. Historical leakage controls are documented in the repository audit trail.</p>
+          <p><a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/INTEGRITY_AUDIT.md">Read the integrity audit</a></p>
+        </article>
+        <article class="takeaway-card">
+          <p class="card-kicker">Why simple baselines won</p>
+          <h3>The deflation is the finding.</h3>
+          <p>The residual’s C-MAPSS edge over a healthy-mean last-row baseline is small or uncertain, and the corrected non-nested meta margins are negative or indistinguishable from zero outside C-MAPSS.</p>
+          <div class="metric-list">
+            <div class="metric-row"><span class="metric-label">Non-C-MAPSS · selfN excluded</span><span class="metric-value neg">-0.0467 [-0.0858, -0.0077] · k=5 · I²=78.4%</span></div><div class="metric-row"><span class="metric-label">Non-C-MAPSS · selfN included</span><span class="metric-value neg">-0.0767 [-0.1327, -0.0207] · k=5 · I²=90.6%</span></div><div class="metric-row"><span class="metric-label">All datasets · selfN excluded</span><span class="metric-value">+0.0008 [-0.0671, 0.0686] · k=7 · I²=97.0%</span></div><div class="metric-row"><span class="metric-label">All datasets · selfN included</span><span class="metric-value neg">-0.0143 [-0.0858, 0.0572] · k=7 · I²=97.4%</span></div>
+          </div>
+        </article>
+        <article class="takeaway-card">
+          <p class="card-kicker">Dataset &amp; label caveats</p>
+          <h3>Proxy labels are not fault onset.</h3>
+          <p>C-MAPSS uses the strict clear mask; external gauntlets use life-fraction <code>f &gt; 0.5</code> rather than physical failure onset. Milling stores <code>VB</code> labels in the adapter, but the historical gauntlet default ignores them; <code>--label-mode stored</code> runs the stored-label ablation where available.</p>
+          <p>N-CMAPSS DS02-006 has 9 units and 3 folds; its single source of truth is <code>data/audit2/ncmapss_ds02_006.json</code>. PRONOSTIA-7 is nested inside PRONOSTIA-full; XJTU-SY is nested inside XJTU-SY-10.</p>
+          <p><a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/DATA_TERMS_AUDIT.md">Dataset terms audit</a> · <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/REVIEW_CROSSCHECK.md">Review cross-check</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section id="reproduce" class="wrap section">
+      <div class="section-head">
+        <p class="kicker">Reproduce locally</p>
+        <h2>Clone, test, verify.</h2>
+        <p class="section-intro">Fresh-clone checks need only the committed aggregate JSONs. Full from-scratch training requires the original datasets; see the README and protocol.</p>
+      </div>
+      <div class="reproduce-box">
+        <pre aria-label="Three-line fresh-clone reproduction command"><code>git clone https://github.com/mysterious75/jepa-ad-eval.git &amp;&amp; cd jepa-ad-eval
+python -m pytest tests -q
+python scripts/generate_readme_table.py --check</code></pre>
+        <div class="reproduce-copy">
+          <h3>Before running</h3>
+          <p>Install the pinned dependencies from <code>requirements-lock.txt</code>. The committed aggregates are enough to verify the README table and tests; no raw dataset, weight file, or private manuscript is needed.</p>
+          <p>One-command wrapper: <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/scripts/fresh_clone_check.py"><code>scripts/fresh_clone_check.py</code></a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <div class="footer-links">
+          <a href="https://github.com/mysterious75/jepa-ad-eval">GitHub repository</a>
+          <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/README.md">README</a>
+          <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/PROTOCOL.md">Protocol</a>
+          <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/SPLIT_CHECKSUMS.md">Split checksums</a>
+          <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/CLAIMS_REGISTER.md">Claims register</a>
+          <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/DATA_TERMS_AUDIT.md">Data terms</a>
+        </div>
+        <p class="footer-note">Honest negative / methodological benchmark. No model-superiority or production-readiness claim is made. Raw/restricted data and per-window score arrays are not redistributed.</p>
+      </div>
+      <div class="footer-meta">
+        <div>Commit <a href="https://github.com/mysterious75/jepa-ad-eval/commit/c7bb88f"><code>c7bb88f</code></a></div>
+        <div>Static site · GitHub Pages</div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
