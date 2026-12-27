@@ -75,12 +75,16 @@ def main() -> None:
         p = ROOT / name
         if not p.exists():
             continue
-        for m in re.finditer(r"0\.\d{3,4}(?!\d)", p.read_text(encoding="utf-8")):
-            v = m.group(0)
-            if v in EXCEPTIONS:
+        text = p.read_text(encoding="utf-8")
+        for m in re.finditer(r"([+-]?)0\.\d{3,4}(?!\d)", text):
+            sign, digits = m.group(1), m.group(0)[len(m.group(1)):]
+            if digits in EXCEPTIONS:
                 continue
-            if float(v) not in values and not any(abs(float(v) - w) <= 0.001 for w in values):
-                problems.append(f"{name}: quoted {v} matches no stored artifact value")
+            if sign == "-" and m.start() > 0 and text[m.start() - 1] in "+/~":
+                sign = ""
+            v = float((sign or "") + digits)
+            if v not in values and not any(abs(v - w) <= 0.001 for w in values):
+                problems.append(f"{name}: quoted {m.group(0)} matches no stored artifact value")
     print(f"recomputed {len(ok)} score files")
     for p in problems:
         print("MISMATCH", p)
