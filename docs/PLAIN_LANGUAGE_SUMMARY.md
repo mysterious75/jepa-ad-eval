@@ -17,8 +17,12 @@ Outside C-MAPSS, its pooled margin against deployable cheap baselines (oracle
 `self` excluded; `selfN` excluded) is negative (-0.0467 [-0.0858, -0.0077]).
 The winner depends on the data family: a within-unit self-baseline on bearings and
 milling, a random encoder on N-CMAPSS, and the conditional residual only on C-MAPSS.
-External gauntlet AUROCs use a life-fraction proxy (`f > 0.5`), not physical fault
-onset; see `README.md` and `data/external/MANIFEST.md` for the label/author caveats.
+The healthy-mean last-row and future-window-mean simple baselines were added
+post-hoc / exploratory after the review, not pre-specified; reported winner and
+best-cheap rows are descriptive, picked on test AUROC, while per-method settings
+are validation-selected. External gauntlet AUROCs use a life-fraction proxy
+(`f > 0.5`), not physical fault onset; see `README.md` and
+`data/external/MANIFEST.md` for the label/author caveats.
 
 A JEPA encoder trained with the same settings never beats a randomly
 initialised encoder with a confidence interval outside FD002, and a LeJEPA/SIGReg

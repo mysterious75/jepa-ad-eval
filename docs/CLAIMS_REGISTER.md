@@ -59,4 +59,7 @@ headline table. External gauntlet AUROCs use the life-fraction proxy `f > 0.5`
 (not physical fault onset); `scripts/gauntlet.py --label-mode stored` exposes
 the stored-label ablation for inputs that carry `y` (battery/milling/synthetic).
 Oracle `self` is excluded from deployable claims; `selfN` is the deployable
-first-N reference variant.
+first-N reference variant. Healthy-mean last-row and future-window-mean kNN
+baselines were added post-hoc / exploratory after the review, not pre-specified;
+reported winner and best-cheap selections are descriptive and test-AUROC-based,
+while per-method settings remain validation-selected.

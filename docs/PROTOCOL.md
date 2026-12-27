@@ -70,3 +70,12 @@ clear-mask labels**.
 - Tuning thresholds or score-mode selection on test.
 - Comparing runs with different epochs, splits, or normalization.
 - Reporting point-adjusted F1 as a headline metric.
+
+## 9. Post-hoc exploratory baselines
+
+The healthy-mean last-row kNN and future-window-mean kNN baselines were added
+after the results were seen (post-hoc / exploratory); they are not part of the
+original pre-specified protocol. Reported winner and best-cheap rows are
+descriptive comparisons picked/compared on test AUROC, not validation-selected
+model choices. Per-method settings (bank, k, N, epoch, score mode, threshold)
+remain validation-selected.

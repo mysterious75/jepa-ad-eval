@@ -79,13 +79,29 @@ def mean_std(values) -> tuple[float, float]:
 
 def legacy_rows() -> list[dict]:
     infofair = load_json("data/processed_fd002/audit2/infofair_pooled.json")
+    review_cmapss = load_json("data/external/review_recompute.json")["cmapss_baselines"]
     folds = load_json("data/external/cmapss_fold_aucs.json")["fold_test_auc"]
     rows = []
     for ds in ("fd002", "fd004"):
         methods = infofair[ds]["methods"]
         winner = max(methods, key=lambda k: methods[k]["auroc"])
-        cheap = [k for k in ("raw_fut__plain", "raw_fut__ops_concat", "rndenc__plain", "rndenc__ops_concat") if k in methods]
-        best_cheap = max(cheap, key=lambda k: methods[k]["auroc"])
+        hm = review_cmapss[ds]["healthy_mean_last_row"]
+        cheap_options = {
+            "healthy_mean_last_row": ("healthy-mean last-row (POST-HOC / exploratory)", float(hm["pooled"])),
+            "rndenc__plain": ("random encoder (plain)", float(methods["rndenc__plain"]["auroc"])),
+            "raw_fut__plain": ("raw-future mean (plain)", float(methods["raw_fut__plain"]["auroc"])),
+        }
+        best_cheap = max(cheap_options, key=lambda k: cheap_options[k][1])
+        best_cheap_label, best_cheap_auroc = cheap_options[best_cheap]
+        margin_point = float(methods[winner]["auroc"] - best_cheap_auroc)
+        if best_cheap == "healthy_mean_last_row":
+            margin = float(hm["bootstrap"]["mean_diff"])
+            margin_ci = [float(hm["bootstrap"]["ci95"][0]), float(hm["bootstrap"]["ci95"][1])]
+            margin_stat = "mean of paired bootstrap differences"
+        else:
+            margin = margin_point
+            margin_ci = None
+            margin_stat = "point difference"
         method_key = winner.split("__", 1)[-1]
         vals = folds[ds].get(method_key)
         if not vals:
@@ -93,15 +109,18 @@ def legacy_rows() -> list[dict]:
         mu, sd = mean_std(vals)
         rows.append({
             "dataset": f"C-MAPSS {ds.upper()}",
-            "artifact": "data/processed_fd002/audit2/infofair_pooled.json + cmapss_fold_aucs.json",
+            "artifact": "data/processed_fd002/audit2/infofair_pooled.json + review_recompute.json + cmapss_fold_aucs.json",
             "winner": winner,
             "winner_label": label(winner),
             "winner_auroc": float(methods[winner]["auroc"]),
             "uncertainty": {"type": "fold_mean_std", "mean": mu, "std": sd, "n_folds": len(vals)},
             "best_cheap": best_cheap,
-            "best_cheap_label": label(best_cheap),
-            "best_cheap_auroc": float(methods[best_cheap]["auroc"]),
-            "margin": float(methods[winner]["auroc"] - methods[best_cheap]["auroc"]),
+            "best_cheap_label": best_cheap_label,
+            "best_cheap_auroc": best_cheap_auroc,
+            "margin": margin,
+            "margin_point_diff": margin_point,
+            "margin_ci": margin_ci,
+            "margin_stat": margin_stat,
         })
 
     nc = load_json("data/audit2/ncmapss_ds02_006.json")["summary"]
@@ -255,7 +274,7 @@ def fmt_cell(value) -> str:
 
 def format_comparison(rows: list[dict]) -> str:
     lines = [
-        "| Dataset | JEPA | Physics residual | Random encoder | Healthy-mean / selfN | Isolation Forest | LSTM-AE |",
+        "| Dataset | JEPA | Operating-condition (per-regime) residual | Random encoder | Healthy-mean / selfN | Isolation Forest | LSTM-AE |",
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for r in rows:
@@ -288,18 +307,22 @@ def fmt_uncertainty(r: dict) -> str:
 
 def format_winner_table(rows: list[dict]) -> str:
     lines = [
-        "| Dataset | Winner (deployable) | AUROC [uncertainty] | Best cheap baseline (AUROC) | Winner - cheap baseline |",
+        "| Dataset | Winner (deployable; descriptive, picked on test AUROC) | AUROC [uncertainty] | Best cheap baseline (AUROC) | Winner - cheap baseline [CI where stored] |",
         "|---|---|---|---|---|",
     ]
     for r in rows:
+        margin = f"{r['margin']:+.4f}"
+        if r.get("margin_ci"):
+            margin += f" [CI {r['margin_ci'][0]:+.4f} to {r['margin_ci'][1]:+.4f}]"
         lines.append(
             f"| {r['dataset']} | {r['winner_label']} | {fmt_uncertainty(r)} | "
-            f"{r['best_cheap_label']} ({r['best_cheap_auroc']:.4f}) | {r['margin']:+.4f} |"
+            f"{r['best_cheap_label']} ({r['best_cheap_auroc']:.4f}) | {margin} |"
         )
     return "\n".join(lines)
 
 
 def key_stats() -> dict:
+    infofair = load_json("data/processed_fd002/audit2/infofair_pooled.json")
     phys2 = load_json("data/processed_fd002/physics/physics_pooled.json")
     phys4 = load_json("data/processed_fd004/physics/physics_pooled.json")
     review = load_json("data/external/review_recompute.json")
@@ -317,8 +340,20 @@ def key_stats() -> dict:
             "pronostia_full_pca": load_json("data/external/bearings_pronostia_full_gauntlet.json")["pca"]["auroc"],
         },
         "cmapss_residual_vs_jepa": {
-            "fd002": phys2["methods"]["1b_regmean"]["vs_jepa"],
-            "fd004": phys4["methods"]["1b_regmean"]["vs_jepa"],
+            "fd002": {
+                "point_diff": float(phys2["methods"]["1b_regmean"]["auroc"] - infofair["fd002"]["methods"]["jepa__plain"]["auroc"]),
+                "bootstrap_mean_diff": phys2["methods"]["1b_regmean"]["vs_jepa"]["mean_diff"],
+                "ci95": phys2["methods"]["1b_regmean"]["vs_jepa"]["ci95"],
+                "frac_positive": phys2["methods"]["1b_regmean"]["vs_jepa"]["frac_positive"],
+                "n_valid": phys2["methods"]["1b_regmean"]["vs_jepa"]["n_valid"],
+            },
+            "fd004": {
+                "point_diff": float(phys4["methods"]["1b_regmean"]["auroc"] - infofair["fd004"]["methods"]["jepa__plain"]["auroc"]),
+                "bootstrap_mean_diff": phys4["methods"]["1b_regmean"]["vs_jepa"]["mean_diff"],
+                "ci95": phys4["methods"]["1b_regmean"]["vs_jepa"]["ci95"],
+                "frac_positive": phys4["methods"]["1b_regmean"]["vs_jepa"]["frac_positive"],
+                "n_valid": phys4["methods"]["1b_regmean"]["vs_jepa"]["n_valid"],
+            },
         },
         "cmapss_residual_vs_healthy_mean": {
             "fd002": review["cmapss_baselines"]["fd002"]["healthy_mean_last_row"]["bootstrap"],
@@ -355,10 +390,16 @@ def format_key_stats(ks: dict) -> str:
         ci_line("N-CMAPSS residual minus random encoder", {"mean_diff": ks["ncmapss_paired"]["res_minus_rnd"]["point"],
                                                             "ci95": [ks["ncmapss_paired"]["res_minus_rnd"]["lo"],
                                                                      ks["ncmapss_paired"]["res_minus_rnd"]["hi"]]}),
-        ci_line("C-MAPSS FD002 physics residual minus JEPA", ks["cmapss_residual_vs_jepa"]["fd002"]),
-        ci_line("C-MAPSS FD004 physics residual minus JEPA", ks["cmapss_residual_vs_jepa"]["fd004"]),
-        ci_line("C-MAPSS FD002 residual minus healthy-mean last-row", ks["cmapss_residual_vs_healthy_mean"]["fd002"]),
-        ci_line("C-MAPSS FD004 residual minus healthy-mean last-row", ks["cmapss_residual_vs_healthy_mean"]["fd004"]),
+        f"- C-MAPSS FD002 operating-condition (per-regime) residual minus JEPA: point {ks['cmapss_residual_vs_jepa']['fd002']['point_diff']:+.4f}; "
+        f"mean of paired bootstrap differences {ks['cmapss_residual_vs_jepa']['fd002']['bootstrap_mean_diff']:+.4f} "
+        f"(95% CI {ks['cmapss_residual_vs_jepa']['fd002']['ci95'][0]:+.4f} to {ks['cmapss_residual_vs_jepa']['fd002']['ci95'][1]:+.4f}).",
+        f"- C-MAPSS FD004 operating-condition (per-regime) residual minus JEPA: point {ks['cmapss_residual_vs_jepa']['fd004']['point_diff']:+.4f}; "
+        f"mean of paired bootstrap differences {ks['cmapss_residual_vs_jepa']['fd004']['bootstrap_mean_diff']:+.4f} "
+        f"(95% CI {ks['cmapss_residual_vs_jepa']['fd004']['ci95'][0]:+.4f} to {ks['cmapss_residual_vs_jepa']['fd004']['ci95'][1]:+.4f}).",
+        ci_line("C-MAPSS FD002 residual minus healthy-mean last-row (POST-HOC / exploratory; paired bootstrap mean)",
+                ks["cmapss_residual_vs_healthy_mean"]["fd002"]),
+        ci_line("C-MAPSS FD004 residual minus healthy-mean last-row (POST-HOC / exploratory; paired bootstrap mean)",
+                ks["cmapss_residual_vs_healthy_mean"]["fd004"]),
         "- External JEPA minus random encoder: XJTU-SY "
         f"{ks['jepa_vs_random_external']['bearings_xjtu']['jepa_minus_rnd']:.4f} "
         f"[{ks['jepa_vs_random_external']['bearings_xjtu']['ci'][0]:.4f}, {ks['jepa_vs_random_external']['bearings_xjtu']['ci'][1]:.4f}]; "
@@ -419,7 +460,7 @@ def format_cost(cost: dict) -> str:
     d = cost["inference"]["distance_demo"]
     return "\n".join([
         f"- **JEPA parameters:** FD001 {pc['jepa_fd001']['total']:,} total ({pc['jepa_fd001']['trainable']:,} trainable, {pc['jepa_fd001']['in_features']} features); FD002/FD004 config {pc['jepa_fd002']['total']:,} total ({pc['jepa_fd002']['trainable']:,} trainable, {pc['jepa_fd002']['in_features']} features). Computed from committed `src/models/jepa_1d.py` + configs; no inference-latency artifact exists for JEPA.",
-        f"- **LSTM-AE parameters:** fair decoder {pc['lstm_ae_fair']['total']:,} ({pc['lstm_ae_fair']['in_features']} features); gauntlet lightweight LSTM-AE {pc['lstm_ae_gauntlet']['in_features_14']:,}/{pc['lstm_ae_gauntlet']['in_features_18']:,}/{pc['lstm_ae_gauntlet']['in_features_20']:,} for 14/18/20 features. Physics residual has no learned weights (train reference statistics/bank only).",
+        f"- **LSTM-AE parameters:** fair decoder {pc['lstm_ae_fair']['total']:,} ({pc['lstm_ae_fair']['in_features']} features); gauntlet lightweight LSTM-AE {pc['lstm_ae_gauntlet']['in_features_14']:,}/{pc['lstm_ae_gauntlet']['in_features_18']:,}/{pc['lstm_ae_gauntlet']['in_features_20']:,} for 14/18/20 features. The operating-condition (per-regime) residual has no learned weights (train reference statistics/bank only).",
         f"- **Training time (FD002, 5 seeds, 100 epochs):** JEPA {tr['mean']:.2f} +/- {tr['std']:.2f} min/seed vs LSTM-AE {tl['mean']:.2f} +/- {tl['std']:.2f} min/seed. FD004 training-time aggregate is not stored in `fair_summary_fd004.json`; do not infer it from wall-clock runs.",
         f"- **Residual detector benchmark:** `residual_detector_bench.json` reports {b['runs']} runs over {b['windows']} windows, latency {b['latency_ms_mean']:.2f} +/- {b['latency_ms_std']:.2f} ms, peak {b['peak_mb']:.2f} MB. `distance_detector_demo.json` reports {d['latency_ms_per_1k_windows']:.2f} ms/1k windows and {d['memory_bank_kb']:.1f} KB bank memory, but it is a raw-window distance detector, not the context-conditioned residual and not JEPA. These number locations are CPU-only and not a production latency claim.",
         "- **Caveat:** no same-machine JEPA vs residual inference-latency benchmark is stored; parameter counts do not measure throughput or memory.",
@@ -443,19 +484,25 @@ def format_meta(meta: dict) -> str:
 def payload(rows, comp, ks, cost, meta) -> dict:
     return {
         "generated_by": "scripts/generate_readme_table.py",
-        "schema_version": 2,
-        "framing": "honest negative/methodological benchmark; no model superiority claimed",
+        "schema_version": 3,
+        "framing": "honest negative/methodological benchmark; no model-superiority claim; post-hoc simple baselines labeled exploratory",
         "selection_notes": {
+            "pre_specified_scope": "core evaluation protocol and per-method settings (bank, k, N, epoch, score mode, threshold) are pre-specified or validation-selected; see docs/PROTOCOL.md",
+            "post_hoc_baselines": "healthy-mean last-row and future-window-mean simple baselines were added after the results were seen (post-hoc / exploratory), not pre-specified",
+            "reported_winner_selection": "reported winner and best-cheap rows are descriptive and picked/compared on test AUROC; they are not validation-selected model choices",
             "c_mapss_headline_label": "strict clear mask: anomaly RUL<60, healthy RUL>125, ambiguous 60-125 excluded",
             "c_mapss_relaxed_sensitivity": "RUL<40 anomaly / RUL>80 healthy retained in fair_summary*.json; not used for README headline table",
             "external_label": "gauntlet default uses life-fraction proxy f>0.5, not physical fault onset; --label-mode stored enables stored labels where present",
             "oracle_self": "excluded from winners and cheap baselines",
             "cheap_baselines": {
-                "c_mapss": "plain raw-future mean or plain/ops-concat random encoder",
+                "c_mapss": "healthy-mean last-row (post-hoc / exploratory), plain raw-future mean, or random encoder (plain)",
                 "ncmapss": "raw, random encoder, or MiniRocket",
                 "external_gauntlets": "raw, z-score, PCA, random encoder, MiniRocket, or deployable selfN (IF-in-cheap sensitivity note: including IF makes PRONOSTIA-full winner cheap)",
                 "smd": "raw or EDMD",
             },
+            "residual_vs_jepa_statistic": "point difference = difference of pooled AUROCs; mean of paired bootstrap differences is reported separately with its CI",
+            "c_mapss_margin_statistic": "C-MAPSS winner margin is the mean of paired bootstrap differences with its CI; external margins are point differences",
+            "random_encoder_variant": "C-MAPSS random encoder is rndenc__plain (FD004 0.8354), matching the paper; external is gauntlet rnd",
         },
         "rows": rows,
         "comparison_rows": comp,

@@ -223,7 +223,7 @@
       "fd004_aggregate_stored": false
     }
   },
-  "framing": "honest negative/methodological benchmark; no model superiority claimed",
+  "framing": "honest negative/methodological benchmark; no model-superiority claim; post-hoc simple baselines labeled exploratory",
   "generated_by": "scripts/generate_readme_table.py",
   "key_stats": {
     "cmapss_residual_vs_healthy_mean": {
@@ -248,22 +248,24 @@
     },
     "cmapss_residual_vs_jepa": {
       "fd002": {
+        "bootstrap_mean_diff": 0.07763759208406702,
         "ci95": [
           0.029650625347609042,
           0.12923765731733006
         ],
         "frac_positive": 0.9995,
-        "mean_diff": 0.07763759208406702,
-        "n_valid": 2000
+        "n_valid": 2000,
+        "point_diff": 0.07663601762838357
       },
       "fd004": {
+        "bootstrap_mean_diff": 0.16057704449768181,
         "ci95": [
           0.11152873995467275,
           0.21245654531777686
         ],
         "frac_positive": 1.0,
-        "mean_diff": 0.16057704449768181,
-        "n_valid": 2000
+        "n_valid": 2000,
+        "point_diff": 0.16149179872491837
       }
     },
     "fair_5seed": {
@@ -443,12 +445,18 @@
   },
   "rows": [
     {
-      "artifact": "data/processed_fd002/audit2/infofair_pooled.json + cmapss_fold_aucs.json",
-      "best_cheap": "rndenc__plain",
-      "best_cheap_auroc": 0.7600759735438228,
-      "best_cheap_label": "random encoder (plain)",
+      "artifact": "data/processed_fd002/audit2/infofair_pooled.json + review_recompute.json + cmapss_fold_aucs.json",
+      "best_cheap": "healthy_mean_last_row",
+      "best_cheap_auroc": 0.9266356869660359,
+      "best_cheap_label": "healthy-mean last-row (POST-HOC / exploratory)",
       "dataset": "C-MAPSS FD002",
-      "margin": 0.16343901129988148,
+      "margin": -0.003094508040020501,
+      "margin_ci": [
+        -0.010942100040161348,
+        0.004360419247738573
+      ],
+      "margin_point_diff": -0.00312070212233162,
+      "margin_stat": "mean of paired bootstrap differences",
       "uncertainty": {
         "mean": 0.93565056808645,
         "n_folds": 5,
@@ -460,12 +468,18 @@
       "winner_label": "residual 1b_regmean"
     },
     {
-      "artifact": "data/processed_fd002/audit2/infofair_pooled.json + cmapss_fold_aucs.json",
-      "best_cheap": "rndenc__ops_concat",
-      "best_cheap_auroc": 0.8354425585605729,
-      "best_cheap_label": "random encoder (ops concat)",
+      "artifact": "data/processed_fd002/audit2/infofair_pooled.json + review_recompute.json + cmapss_fold_aucs.json",
+      "best_cheap": "healthy_mean_last_row",
+      "best_cheap_auroc": 0.956551584478976,
+      "best_cheap_label": "healthy-mean last-row (POST-HOC / exploratory)",
       "dataset": "C-MAPSS FD004",
-      "margin": 0.1281711140475026,
+      "margin": 0.007016056383079036,
+      "margin_ci": [
+        0.0025730804353217727,
+        0.011641691037127323
+      ],
+      "margin_point_diff": 0.007062088129099475,
+      "margin_stat": "mean of paired bootstrap differences",
       "uncertainty": {
         "mean": 0.9646240653532612,
         "n_folds": 5,
@@ -617,17 +631,23 @@
       "winner_label": "raw sensor window"
     }
   ],
-  "schema_version": 2,
+  "schema_version": 3,
   "selection_notes": {
     "c_mapss_headline_label": "strict clear mask: anomaly RUL<60, healthy RUL>125, ambiguous 60-125 excluded",
+    "c_mapss_margin_statistic": "C-MAPSS winner margin is the mean of paired bootstrap differences with its CI; external margins are point differences",
     "c_mapss_relaxed_sensitivity": "RUL<40 anomaly / RUL>80 healthy retained in fair_summary*.json; not used for README headline table",
     "cheap_baselines": {
-      "c_mapss": "plain raw-future mean or plain/ops-concat random encoder",
+      "c_mapss": "healthy-mean last-row (post-hoc / exploratory), plain raw-future mean, or random encoder (plain)",
       "external_gauntlets": "raw, z-score, PCA, random encoder, MiniRocket, or deployable selfN (IF-in-cheap sensitivity note: including IF makes PRONOSTIA-full winner cheap)",
       "ncmapss": "raw, random encoder, or MiniRocket",
       "smd": "raw or EDMD"
     },
     "external_label": "gauntlet default uses life-fraction proxy f>0.5, not physical fault onset; --label-mode stored enables stored labels where present",
-    "oracle_self": "excluded from winners and cheap baselines"
+    "oracle_self": "excluded from winners and cheap baselines",
+    "post_hoc_baselines": "healthy-mean last-row and future-window-mean simple baselines were added after the results were seen (post-hoc / exploratory), not pre-specified",
+    "pre_specified_scope": "core evaluation protocol and per-method settings (bank, k, N, epoch, score mode, threshold) are pre-specified or validation-selected; see docs/PROTOCOL.md",
+    "random_encoder_variant": "C-MAPSS random encoder is rndenc__plain (FD004 0.8354), matching the paper; external is gauntlet rnd",
+    "reported_winner_selection": "reported winner and best-cheap rows are descriptive and picked/compared on test AUROC; they are not validation-selected model choices",
+    "residual_vs_jepa_statistic": "point difference = difference of pooled AUROCs; mean of paired bootstrap differences is reported separately with its CI"
   }
 }
