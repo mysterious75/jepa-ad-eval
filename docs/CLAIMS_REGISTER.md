@@ -20,7 +20,7 @@ file) and in docs/AUDIT2_LOG.md.
 | 12 | jepa-od PyPI package exists | pip index | existence verified; claims about it unverified |
 | 13 | TSB-AD cross-domain gate passed | night5_tsbad diagnostics | not evaluable (adapter/label issue; every method below chance) |
 | 14 | Context conditional residual beats random encoder and raw kNN on multi-regime C-MAPSS | physics_pooled.json: FD002 +0.164 [+0.119,+0.210] / +0.177 vs raw; FD004 +0.128 [+0.105,+0.155] / +0.184 | supported (fresh folds, pre-registered rule met) |
-| 15 | The residual family matches or beats JEPA on C-MAPSS | physics_pooled.json | supported for the family; picking its best variant is selection among ~10 (count caveat) |
+| 15 | The operating-condition (per-regime) residual family vs JEPA on C-MAPSS | physics_pooled.json | supported for the family; picking its best variant is selection among ~10 (count caveat) |
 | 16 | Koopman/EDMD prediction error is a strong detector | physics_pooled.json (-0.066 FD002, -0.148 FD004 vs JEPA); second_domain SKAB 0.812 best | mixed: below JEPA on C-MAPSS, best on SKAB where no operating settings exist |
 | 17 | Physics methods beat baselines on single-regime holdouts | physics_fold-1.json | exploratory (one split each) |
 | 18 | Information-matched baselines close the physics gap | infofair_pooled.json | refuted (gap survives ops concat/residual) |

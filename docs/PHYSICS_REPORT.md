@@ -130,9 +130,9 @@ docs/PHYSICS_LOG.md and the table above.
 |---|---|---|---|
 | JEPA vs random encoder (multi-regime) | dataset-dependent (FD002 yes, FD004 not shown) | unchanged | refuted as a general claim |
 | JEPA vs raw kNN | positives on fresh folds, uncertain | unchanged | exploratory (1 seed/fold) |
-| physics residual vs random encoder | untested | +0.164 FD002, +0.104 FD004 (CIs) | supported |
-| physics residual vs raw kNN | untested | +0.177 FD002, +0.184 FD004 (CIs) | supported |
-| physics residual >= JEPA | untested | +0.078 FD002, +0.109 FD004 (CIs) | supported for the family; best-variant pick exploratory |
+| operating-condition (per-regime) residual vs random encoder | untested | +0.164 FD002, +0.104 FD004 (CIs) | supported |
+| operating-condition (per-regime) residual vs raw kNN | untested | +0.177 FD002, +0.184 FD004 (CIs) | supported |
+| operating-condition (per-regime) residual >= JEPA | untested | +0.078 FD002, +0.109 FD004 (CIs) | supported for the family; best-variant pick exploratory |
 | EDMD (training-free Koopman) | untested | below JEPA on both C-MAPSS datasets; best method on SKAB | mixed |
 | mechanism (geometry -> AUROC causal) | correlational | per-regime probe inconsistent | still correlational |
 | TSB-AD cross-domain gate | not evaluated | not evaluated | unchanged |

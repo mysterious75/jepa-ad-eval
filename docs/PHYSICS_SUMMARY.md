@@ -14,4 +14,4 @@ Second domain? SKAB downloaded and passed adapter checks: EDMD 0.812 > raw 0.779
 Top 5 next steps: (1) re-pool FD004 at 5 folds when the background chain lands; (2) 5 JEPA
 seeds/fold for the headline CIs; (3) causal mechanism probes with training interventions;
 (4) engine-level alert metrics for the residual detector (delay, false alarms, RUL Spearman);
-(5) second SEED domain with real operating settings (e.g. N-CMAPSS) for the physics residual.
+(5) second SEED domain with real operating settings (e.g. N-CMAPSS) for the operating-condition (per-regime) residual.

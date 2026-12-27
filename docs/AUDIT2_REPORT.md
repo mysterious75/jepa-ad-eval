@@ -187,8 +187,8 @@ checksums and commands in docs/release/README.md, reproduce.ps1 extended. The
 
 | claim | before | after audit | status |
 |---|---|---|---|
-| Physics residual beats random encoder / raw kNN on multi-regime C-MAPSS | supported (Night 8) | recomputed exactly, independently reimplemented, matched-baseline B3 pass | SUPPORTED |
-| Physics residual matches or beats JEPA | supported (Night 8) | B3 pass vs best matched JEPA variant on both datasets; smallest margin not Bonferroni-safe | SUPPORTED (family) / fragile margin |
+| Operating-condition (per-regime) residual beats random encoder / raw kNN on multi-regime C-MAPSS | supported (Night 8) | recomputed exactly, independently reimplemented, matched-baseline B3 pass | SUPPORTED |
+| Operating-condition (per-regime) residual vs JEPA | supported (Night 8) | B3 pass vs best matched JEPA variant on both datasets; smallest margin not Bonferroni-safe | SUPPORTED (family) / fragile margin |
 | The exact f(alt, Mach, TRA) spec matters | implied | one setting suffices; TRA not needed | NOT SUPPORTED as a specific claim |
 | Physics method is robust to context misspecification | untested | -0.14 at 1% noise, -0.46 missing Mach | REFUTED (new limitation) |
 | Timing/scores are leakage-free | assumed | guards + controls + independent repro pass | SUPPORTED |
