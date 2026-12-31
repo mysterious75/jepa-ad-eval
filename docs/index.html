@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An honest negative and methodological benchmark comparing 1D-JEPA with an operating-condition (per-regime) residual and simple healthy-reference baselines for time-series anomaly detection.">
+  <meta name="description" content="An honest negative and methodological benchmark comparing 1D-JEPA with an operating-condition (per-regime) residual and simple healthy-reference baselines for time-series anomaly detection, plus an exploratory SKAB regime-shift follow-up on run-local threshold commissioning.">
   <meta name="theme-color" content="#f7f5ef">
   <title>Time-series anomaly detection benchmark — jepa-ad-eval</title>
   <link rel="icon" href="data:,">
@@ -17,6 +17,7 @@
       <nav aria-label="Section navigation">
         <a href="#method">Method</a>
         <a href="#benchmark">Benchmark</a>
+        <a href="#regime-shift">Regime shift</a>
         <a href="#takeaways">Takeaways</a>
         <a href="#reproduce">Reproduce</a>
       </nav>
@@ -40,6 +41,7 @@
         <span><a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/README.md">README</a></span>
         <span><a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/PROTOCOL.md">Protocol</a></span>
         <span><a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/data/external/readme_results.json">Aggregate JSON</a></span>
+        <span><a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/SKAB_GUARDED_RESULTS.md">SKAB regime-shift results</a></span>
       </div>
     </section>
 
@@ -204,6 +206,34 @@
       <p class="table-note">IF-in-cheap sensitivity: PRONOSTIA-full isolation forest = 0.7753 vs PCA = 0.7296. If Isolation Forest is counted as a cheap baseline, the PRONOSTIA-full winner is itself cheap and the winner-minus-cheap margin is zero by construction.</p>
     </section>
 
+    <section id="regime-shift" class="wrap section">
+      <div class="section-head">
+        <p class="kicker">Regime-shift follow-up · SKAB (exploratory)</p>
+        <h2>When the operating regime changes, the reference threshold breaks.</h2>
+        <p class="section-intro">A follow-up diagnosis on the SKAB lab testbed found that the anomaly-free reference and the valve runs sit in different operating regimes: several sensor medians shift by roughly 20–40 IQRs between them. Reference-calibrated thresholds therefore alert almost continuously, even though within a run the fusion score still ranks labelled anomaly points above label-zero points (mean within-run AUROC 0.873 on valve1). Rates below pool points within each group; unknowns stay in every denominator, and SKAB <code>anomaly=0</code> is not a verified benign regime change.</p>
+      </div>
+      <div class="table-card">
+        <div class="table-heading">
+          <h3>SKAB: fixed vs adaptive vs commissioned thresholds</h3>
+          <p>Exploratory, single lab testbed · points pooled per group · delays in recorded observations</p>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Group · policy</th><th class="num">Label-zero alerts / 1,000</th><th class="num">Anomaly-point recall</th><th class="num">Events alerted</th><th class="num">Median delay</th><th class="num">Unknown points</th></tr></thead>
+            <tbody>
+              <tr><td class="dataset" data-label="Group and policy">valve2 · Fixed</td><td class="num" data-label="Label-zero alerts / 1,000">998.57</td><td class="num" data-label="Anomaly-point recall">99.93%</td><td class="num" data-label="Events alerted">4 / 4</td><td class="num" data-label="Median delay">0</td><td class="num" data-label="Unknown points">5 / 4,312 (0.12%)</td></tr>
+              <tr><td class="dataset" data-label="Group and policy">valve2 · IBM W1 wrapper*</td><td class="num" data-label="Label-zero alerts / 1,000">41.86</td><td class="num" data-label="Anomaly-point recall">2.11%</td><td class="num" data-label="Events alerted">4 / 4</td><td class="num" data-label="Median delay">19.5</td><td class="num" data-label="Unknown points">5 / 4,312 (0.12%)</td></tr>
+              <tr><td class="dataset" data-label="Group and policy">valve2 · Guarded</td><td class="num" data-label="Label-zero alerts / 1,000">608.94</td><td class="num" data-label="Anomaly-point recall">62.56%</td><td class="num" data-label="Events alerted">4 / 4</td><td class="num" data-label="Median delay">2</td><td class="num" data-label="Unknown points">1,661 / 4,312 (38.52%)</td></tr>
+              <tr><td class="dataset" data-label="Group and policy">valve1 · Commissioned†</td><td class="num best" data-label="Label-zero alerts / 1,000">7.85</td><td class="num" data-label="Anomaly-point recall">52.6%</td><td class="num best" data-label="Events alerted">16 / 16</td><td class="num" data-label="Median delay">30</td><td class="num" data-label="Unknown points">3,219 / 18,160 (17.7%)</td></tr>
+              <tr><td class="dataset" data-label="Group and policy">valve2 · Commissioned†</td><td class="num best" data-label="Label-zero alerts / 1,000">5.37</td><td class="num" data-label="Anomaly-point recall">43.7%</td><td class="num best" data-label="Events alerted">4 / 4</td><td class="num" data-label="Median delay">24.5</td><td class="num" data-label="Unknown points">805 / 4,312 (18.7%)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">*IBM row: only the pinned IBM scalar-score wrapper on the same TemporalGuard forecast errors (<code>epochs=1</code>, <code>stride=1</code>), not IBM’s full forecasting pipeline; matching nominal thresholds do not guarantee identical achieved false-alarm rates. †Commissioned rows commission the threshold from each run’s first 200 available points, assumed normal and reported unknown; parameters were frozen on valve1 and valve2 was then evaluated once. The guarded policy made zero calibration updates, so its lower alert count came from abstaining, not recalibration. A trailing-median adaptive variant removed false alerts on valve1 (0.59/1,000) but missed faults (1.9% recall, 3/16 events) and is reported as a negative result.</p>
+      </div>
+      <p class="table-note">Caveats: all runs share one lab rig and valve2 has only four events; labelled normal prefixes are at least 560 points, so the commissioning assumption held in this benchmark but will not hold for a run that starts inside a fault. SKAB contains no verified harmless-shift label in the inspected files, and one <code>other/</code> run overlapping the reference was excluded. Details: <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/SKAB_GUARDED_RESULTS.md">results</a> · <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/SKAB_CONTEXT_AUDIT.md">data audit</a> · <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/SKAB_GUARDED_PROTOCOL.md">protocol</a> · <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/PRIOR_ART_CONTEXT_DRIFT.md">prior-art check</a>.</p>
+    </section>
+
     <section id="takeaways" class="wrap section">
       <div class="section-head">
         <p class="kicker">Takeaways &amp; limitations</p>
@@ -234,7 +264,7 @@
         <article class="takeaway-card">
           <p class="card-kicker">Exploratory prototype</p>
           <h3>TemporalGuard examines alert reliability.</h3>
-          <p>A CPU-friendly sensor-level and one-step residual prototype marks missing readings as unknown. On 28 SMD machine streams, its mean point AUROC was 0.8195, but its difference from a past-pair kNN baseline was not clearly distinguishable from zero, early-warning performance was weak, and false alarms varied widely.</p>
+          <p>A CPU-friendly sensor-level and one-step residual prototype marks missing readings as unknown. On 28 SMD machine streams, its mean point AUROC was 0.8195, but its difference from a past-pair kNN baseline was not clearly distinguishable from zero, early-warning performance was weak, and false alarms varied widely. For runs that start in a shifted regime, its CSV tool can commission the threshold from the run’s first points (<code>--commission-points</code>); see the regime-shift section above.</p>
           <p><a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/TEMPORAL_GUARD_REPORT.md">Research report and reproducibility steps</a></p>
         </article>
       </div>
@@ -254,6 +284,7 @@ python scripts/generate_readme_table.py --check</code></pre>
           <h3>Before running</h3>
           <p>Install the pinned dependencies from <code>requirements-lock.txt</code>. The committed aggregates are enough to verify the README table and tests; no raw dataset, weight file, or private manuscript is needed.</p>
           <p>One-command wrapper: <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/scripts/fresh_clone_check.py"><code>scripts/fresh_clone_check.py</code></a></p>
+          <p>SKAB commissioned evaluation needs a local SKAB checkout at the pinned revision (<code>python scripts/evaluate_commissioned_skab.py --skab /path/to/SKAB</code>); it writes only to ignored <code>reports/local/</code>. The guarded three-policy comparison additionally needs a clean pinned IBM checkout — see <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/SKAB_GUARDED_RESULTS.md">SKAB results</a> for exact revisions and caveats.</p>
         </div>
       </div>
     </section>
@@ -269,6 +300,8 @@ python scripts/generate_readme_table.py --check</code></pre>
           <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/SPLIT_CHECKSUMS.md">Split checksums</a>
           <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/CLAIMS_REGISTER.md">Claims register</a>
           <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/DATA_TERMS_AUDIT.md">Data terms</a>
+          <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/TEMPORAL_GUARD_REPORT.md">TemporalGuard report</a>
+          <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/SKAB_GUARDED_RESULTS.md">SKAB results</a>
         </div>
         <p class="footer-note">Honest negative / methodological benchmark. No model-superiority or production-readiness claim is made. Raw/restricted data and per-window score arrays are not redistributed. AI tools were used for code, experiments, analysis and drafting.</p>
       </div>
