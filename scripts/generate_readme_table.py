@@ -87,7 +87,7 @@ def legacy_rows() -> list[dict]:
         winner = max(methods, key=lambda k: methods[k]["auroc"])
         hm = review_cmapss[ds]["healthy_mean_last_row"]
         cheap_options = {
-            "healthy_mean_last_row": ("healthy-mean last-row (POST-HOC / exploratory)", float(hm["pooled"])),
+            "healthy_mean_last_row": ("healthy-mean last-row (POST-HOC / UNVERIFIED)", float(hm["pooled"])),
             "rndenc__plain": ("random encoder (plain)", float(methods["rndenc__plain"]["auroc"])),
             "raw_fut__plain": ("raw-future mean (plain)", float(methods["raw_fut__plain"]["auroc"])),
         }
@@ -280,12 +280,16 @@ def format_comparison(rows: list[dict]) -> str:
     for r in rows:
         vals = [r[k] for k in ("jepa", "physics_residual", "random_encoder",
                                "healthy_mean_or_selfn", "isolation_forest", "lstm_ae")]
-        numeric = [v for v in vals if v is not None]
+        historical_healthy = r["dataset"].startswith("C-MAPSS ")
+        numeric = [v for i, v in enumerate(vals)
+                   if v is not None and not (historical_healthy and i == 3)]
         best = max(numeric) if numeric else None
         cells = []
-        for v in vals:
+        for i, v in enumerate(vals):
             if v is None:
                 cells.append("n/a")
+            elif historical_healthy and i == 3:
+                cells.append(f"{v:.4f}†")
             elif best is not None and abs(v - best) <= 1e-12:
                 cells.append(f"**{v:.4f}**")
             else:
@@ -396,9 +400,9 @@ def format_key_stats(ks: dict) -> str:
         f"- C-MAPSS FD004 operating-condition (per-regime) residual minus JEPA: point {ks['cmapss_residual_vs_jepa']['fd004']['point_diff']:+.4f}; "
         f"mean of paired bootstrap differences {ks['cmapss_residual_vs_jepa']['fd004']['bootstrap_mean_diff']:+.4f} "
         f"(95% CI {ks['cmapss_residual_vs_jepa']['fd004']['ci95'][0]:+.4f} to {ks['cmapss_residual_vs_jepa']['fd004']['ci95'][1]:+.4f}).",
-        ci_line("C-MAPSS FD002 residual minus healthy-mean last-row (POST-HOC / exploratory; paired bootstrap mean)",
+        ci_line("C-MAPSS FD002 residual minus healthy-mean last-row (POST-HOC / UNVERIFIED; historical paired bootstrap mean)",
                 ks["cmapss_residual_vs_healthy_mean"]["fd002"]),
-        ci_line("C-MAPSS FD004 residual minus healthy-mean last-row (POST-HOC / exploratory; paired bootstrap mean)",
+        ci_line("C-MAPSS FD004 residual minus healthy-mean last-row (POST-HOC / UNVERIFIED; historical paired bootstrap mean)",
                 ks["cmapss_residual_vs_healthy_mean"]["fd004"]),
         "- External JEPA minus random encoder: XJTU-SY "
         f"{ks['jepa_vs_random_external']['bearings_xjtu']['jepa_minus_rnd']:.4f} "
@@ -489,6 +493,7 @@ def payload(rows, comp, ks, cost, meta) -> dict:
         "selection_notes": {
             "pre_specified_scope": "core evaluation protocol and per-method settings (bank, k, N, epoch, score mode, threshold) are pre-specified or validation-selected; see docs/PROTOCOL.md",
             "post_hoc_baselines": "healthy-mean last-row and future-window-mean simple baselines were added after the results were seen (post-hoc / exploratory), not pre-specified",
+            "healthy_mean_reproducibility": "historical healthy-mean last-row AUROCs and intervals are unverified: original scoring implementation and per-window outputs were not located",
             "reported_winner_selection": "reported winner and best-cheap rows are descriptive and picked/compared on test AUROC; they are not validation-selected model choices",
             "c_mapss_headline_label": "strict clear mask: anomaly RUL<60, healthy RUL>125, ambiguous 60-125 excluded",
             "c_mapss_relaxed_sensitivity": "RUL<40 anomaly / RUL>80 healthy retained in fair_summary*.json; not used for README headline table",

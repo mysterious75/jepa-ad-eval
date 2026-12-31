@@ -23,6 +23,8 @@ best-cheap rows are descriptive, picked on test AUROC, while per-method settings
 are validation-selected. External gauntlet AUROCs use a life-fraction proxy
 (`f > 0.5`), not physical fault onset; see `README.md` and
 `data/external/MANIFEST.md` for the label/author caveats.
+The historical healthy-mean last-row numbers and intervals are unverified: the
+original baseline generator and per-window scores have not been located.
 
 A JEPA encoder trained with the same settings never beats a randomly
 initialised encoder with a confidence interval outside FD002, and a LeJEPA/SIGReg

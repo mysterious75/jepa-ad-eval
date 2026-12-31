@@ -9,7 +9,8 @@ Epps-Pulley characteristic-function statistic, mean over projections, from
 src/models/jepa_1d.sigreg). lambda in {0.05, 0.1, 0.2} and the epoch are both
 chosen by the existing val kNN5 rule.
 
-Pre-registered decision rule: docs/V9_PREREG.md (written before training).
+Pre-registered decision rule: docs/internal/V9_PREREG.md (written before training).
+The validation-selected epoch state is snapshotted and restored before test scoring.
 
 Usage:
     python scripts/v9_sigreg.py fd002
@@ -40,6 +41,10 @@ torch.set_num_threads(os.cpu_count() or 1)
 EPOCHS = 5
 LAMBDAS = (0.05, 0.1, 0.2)
 B = 2000
+
+
+def _state_snapshot(model) -> dict[str, torch.Tensor]:
+    return {name: tensor.detach().cpu().clone() for name, tensor in model.state_dict().items()}
 
 
 def effective_rank(z: np.ndarray) -> tuple[float, float]:
@@ -139,9 +144,13 @@ def fit_split(ctx_tr, w_tr, healthy, ctx_va, w_va, y_va, ctx_te, w_te, y_te, uni
             a = roc_auc_score(y_va, G.knn_scores(z_tr[healthy], z_va, 5)) if len(np.unique(y_va)) > 1 else -1
             trials[f"lam{lam}_ep{ep}"] = float(a)
             if a > best[0]:
-                best = (a, lam, ep, model)
+                best = (a, lam, ep, _state_snapshot(model))
         print(f"  {tag} lam {lam} done {time.time() - t0:.0f}s", flush=True)
-    a_val, lam, ep, model = best
+    a_val, lam, ep, best_state = best
+    if best_state is None:
+        raise RuntimeError(f"{tag}: no SIGReg validation trial was selected")
+    model.load_state_dict(best_state)
+    model.eval()
     z_tr = embed_ctx(model, ctx_tr, w_tr)
     z_va = embed_ctx(model, ctx_va, w_va)
     z_te = embed_ctx(model, ctx_te, w_te)
@@ -241,7 +250,7 @@ def run_fd002_folds():
         idx, kk = variants[vname], int(kk)
         r_test = prefix_knn(dist(r_emb["bank"][idx], r_emb["test"]), kk)[kk]
         # SIGReg arm: same init, same grid, only the objective changes
-        trials, bestv = {}, (-2.0, None, None)
+        trials, bestv = {}, (-2.0, None, None, None, None, None)
         for lam in LAMBDAS:
             set_seed(42 + f)
             model = build_model(cfg["model"], in_features=in_feat, ema_momentum=cfg["train"]["ema_momentum"])
@@ -256,8 +265,14 @@ def run_fd002_folds():
                 a = strict_auroc(G.knn_scores(z_b, z_v, 5), val)
                 trials[f"lam{lam}_ep{ep}"] = float(a)
                 if a > bestv[0]:
-                    bestv = (a, lam, ep, z_b, z_v)
-        a_v, lam, ep, z_b, z_v = bestv
+                    bestv = (a, lam, ep, z_b, z_v, _state_snapshot(model))
+        a_v, lam, ep, z_b, z_v, best_state = bestv
+        if best_state is None:
+            raise RuntimeError(f"fold {f}: no SIGReg validation trial was selected")
+        model.load_state_dict(best_state)
+        model.eval()
+        z_b = pooled(model, train["fut"][healthy], bank_cond, encoder="online")
+        z_v = pooled(model, val["fut"], val["conditions"], encoder="online")
         dv = dist(z_b, z_v)
         grid_s = {}
         for vn, ix in variants.items():

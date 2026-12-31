@@ -43,9 +43,9 @@ CASES = (
     ("FD004 processed last-row baseline", "data/external/review_recompute.json", ("cmapss_baselines", "fd004", "fut_last_processed", "pooled"), "0.7704"),
     ("FD002 healthy-zscore last-row baseline", "data/external/review_recompute.json", ("cmapss_baselines", "fd002", "healthy_zscore_last_row", "pooled"), "0.9160"),
     ("FD004 healthy-zscore last-row baseline", "data/external/review_recompute.json", ("cmapss_baselines", "fd004", "healthy_zscore_last_row", "pooled"), "0.9444"),
-    ("FD002 SIGReg AUROC", "data/external/v9_sigreg_fd002_folds.json", ("auroc_sigreg",), "0.5219"),
+    ("FD002 SIGReg AUROC", "data/external/v9_sigreg_fd002_folds.json", ("auroc_sigreg",), "0.6875"),
     ("FD002 SIGReg random AUROC", "data/external/v9_sigreg_fd002_folds.json", ("auroc_rnd",), "0.7602"),
-    ("FD002 SIGReg bootstrap margin", "data/external/v9_sigreg_fd002_folds.json", ("vs_rnd", "mean_diff"), "-0.2376"),
+    ("FD002 SIGReg bootstrap margin", "data/external/v9_sigreg_fd002_folds.json", ("vs_rnd", "mean_diff"), "-0.0725"),
 )
 
 

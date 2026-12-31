@@ -1,16 +1,16 @@
-# A healthy per-regime average plus kNN roughly matches our residual detector and beats JEPA on C-MAPSS
+# Time-series anomaly detection: comparing 1D-JEPA and simple baselines
 
 This repository is an **honest negative / methodological benchmark** for time-series anomaly detection, plus a small CPU-trainable context-conditioned residual detector. The core evaluation protocol is **pre-specified (internally dated, not third-party registered)**; the healthy-mean last-row and future-window-mean simple baselines were added **post-hoc / exploratory** after the review and are labeled as such. This is **not a new state-of-the-art model or product**, and it is **not validated on real factory data**.
 
 **AI-use disclosure:** AI tools were used for code, experiments, analysis and drafting.
 
-The headline result is negative/deflationary: a healthy per-regime average plus kNN roughly matches the operating-condition (per-regime) residual on C-MAPSS, and both beat 1D-JEPA there. Results do not generalize: JEPA also loses to random/cheap baselines on external datasets, and no single method wins every dataset. The generated tables below are the source of truth; read the linked audits before citing anything.
+In the stored C-MAPSS comparison, the operating-condition residual outperforms the evaluated 1D-JEPA checkpoint. An independent raw-input rescore reproduced those two scores, but reused the historical JEPA checkpoint rather than retraining it. The separate post-hoc healthy-mean last-row figures have **not** been independently reproduced: their original implementation and per-window scores have not been found. Their stored numbers are retained as historical aggregates, not established wins or matches. See [reproducibility notes](docs/REPRODUCIBILITY_NOTES.md).
 
 ## Honest status and scope
 
 - **Framing:** information-matched baselines, leakage/selection controls, and a negative result. This is not a model-superiority pitch.
 - **Pre-specified vs post-hoc:** the core protocol and per-method settings (bank, k, N, epoch, score mode, threshold) are pre-specified/validation-selected. The healthy-mean last-row and future-window-mean simple baselines were added **post-hoc / exploratory** and are not covered by the original pre-specified protocol. Reported winner and best-cheap rows are **descriptive and picked/compared on test AUROC**, not validation-selected model choices.
-- **C-MAPSS result:** on FD002 the post-hoc healthy-mean last-row baseline is slightly ahead of the operating-condition (per-regime) residual, with a margin whose paired bootstrap CI includes zero. On FD004 the residual is slightly ahead, with a small CI excluding zero. Both beat JEPA with clearly positive margins, and neither is evidence of a deployable industrial detector.
+- **C-MAPSS result:** the residual and historical-checkpoint JEPA scores were independently rescored from local raw inputs under the existing splits. The historical healthy-mean last-row scores and their intervals remain **unverified**; the stored aggregate alone does not establish their comparison with JEPA or the residual. None of these figures validates a deployable industrial detector.
 - **External result:** deployable `selfN` is competitive on XJTU-SY and PRONOSTIA-7/battery; isolation forest wins PRONOSTIA-full on the stored table; random encoder wins N-CMAPSS and milling deployable rows. Oracle `self` is excluded from winners and cheap baselines; see the label caveat below.
 - **External labels are proxies:** the default gauntlet labels use life fraction `f > 0.5` (the latter half of each unit's life), **not physical fault onset**. `scripts/aux_adapters.py` defines battery `y=(f>0.5)` and milling `y=(VB > 0.5*max VB)`, but historical gauntlet numbers use the default life-fraction mode. `scripts/gauntlet.py --label-mode stored` runs the explicit stored-label ablation where the input has a stored `y` array (battery/milling/synthetic; not bearings). Treat external AUROCs as late-life drift/proxy detection, not fault-onset performance.
 - **C-MAPSS label standard:** the README headline and table generator use the **strict clear mask**: anomaly `RUL < 60`, healthy `RUL > 125`, ambiguous 60–125 excluded. Relaxed labels (`RUL < 40` anomaly, `RUL >= 80` healthy) remain as a secondary sensitivity in `fair_summary*.json`; they are not mixed into the README headline table. See `docs/PROTOCOL.md`.
@@ -21,15 +21,27 @@ The headline result is negative/deflationary: a healthy per-regime average plus 
 - **MOMENT:** inconclusive because of adapter collapse; not evidence that the underlying model fails.
 - **Repository status:** the public repo carries code and minimal aggregate result JSONs; raw datasets, per-window score arrays, weights, and the private manuscript are not committed. No release zip is included.
 
+### Exploratory prototype: TemporalGuard
+
+`src/detectors/temporal_guard.py` combines sensor-level and one-step prediction residuals, calibrates on held-out reference data, and marks missing sensor input as `unknown`. It is a lightweight research prototype, not a JEPA model or a production early-warning system. Run `python scripts/temporal_guard_demo.py` for a synthetic example; [the research report](docs/TEMPORAL_GUARD_REPORT.md) describes real-data comparisons, false alarms and limitations.
+
+For your own numeric sensor CSVs, supply three chronologically ordered files with the same sensor columns: an earlier reference, a later calibration period, and the new data to score. Use `--header` when all three contain the same sensor-name header. The output path must be new.
+
+```bash
+python scripts/temporal_guard_csv.py --reference reference.csv --calibration calibration.csv --input readings.csv --output scored.csv --header
+```
+
 ## Side-by-side AUROC comparison
 
 The table and all generated blocks below are produced by `scripts/generate_readme_table.py` from committed aggregate artifacts. Do not hand-edit between the generated markers.
 
+**† Unverified historical baseline:** C-MAPSS healthy-mean last-row figures and their associated confidence intervals have not been independently reproduced. Bold selects the largest displayed value *excluding* that unverified baseline; it does not establish statistical significance.
+
 <!-- BEGIN GENERATED RESULTS TABLE -->
 | Dataset | JEPA | Operating-condition (per-regime) residual | Random encoder | Healthy-mean / selfN | Isolation Forest | LSTM-AE |
 |---|---:|---:|---:|---:|---:|---:|
-| C-MAPSS FD002 | 0.8469 | 0.9235 | 0.7601 | **0.9266** | 0.5138 | 0.4938 |
-| C-MAPSS FD004 | 0.8021 | **0.9636** | 0.8354 | 0.9566 | 0.5115 | 0.4760 |
+| C-MAPSS FD002 | 0.8469 | **0.9235** | 0.7601 | 0.9266† | 0.5138 | 0.4938 |
+| C-MAPSS FD004 | 0.8021 | **0.9636** | 0.8354 | 0.9566† | 0.5115 | 0.4760 |
 | N-CMAPSS DS02-006 | n/a | 0.9411 | **0.9580** | n/a | n/a | n/a |
 | XJTU-SY | 0.7004 | 0.6975 | 0.7688 | **0.8677** | 0.7018 | 0.6339 |
 | XJTU-SY-10 | n/a | 0.7009 | 0.7197 | **0.7275** | 0.5939 | 0.7200 |
@@ -42,20 +54,20 @@ The table and all generated blocks below are produced by `scripts/generate_readm
 
 Table rules:
 
-- **C-MAPSS rows:** strict clear-mask labels; JEPA is the `infofair` fold-artifact value, not the separate 5-seed fair run (the 5-seed values are in the key-stats block below); healthy-mean is the **post-hoc / exploratory** simple healthy per-regime last-row k-NN baseline; LSTM-AE is the 100-epoch fair baseline. The C-MAPSS random encoder column is the **plain** (`rndenc__plain`) variant, matching the paper; external random encoder is the gauntlet `rnd` variant.
+- **C-MAPSS rows:** strict clear-mask labels; JEPA is the `infofair` fold-artifact value, not the separate 5-seed fair run (the 5-seed values are in the key-stats block below); healthy-mean is the **post-hoc / unverified** historical last-row k-NN baseline; LSTM-AE is the 100-epoch fair baseline. The C-MAPSS random encoder column is the **plain** (`rndenc__plain`) variant, matching the paper; external random encoder is the gauntlet `rnd` variant.
 - **External rows:** life-fraction proxy labels; JEPA is a one-seed, five-epoch adapter run (`data/external/*_jepa.json`), while the other columns are gauntlet methods; LSTM-AE is the lightweight 15-epoch gauntlet autoencoder; `n/a` means no stored value, not a zero. Healthy-mean/selfN is the deployable first-N reference (`selfN`) on external rows and the post-hoc healthy-mean last-row baseline on C-MAPSS.
 - **N-CMAPSS/SMD:** no JEPA, Isolation Forest, or LSTM-AE result is stored for these protocols. SMD additionally has raw AUROC and EDMD in `data/processed/audit2/smd.json` (see below).
-- **Bold:** highest value among the displayed stored cells for that row, not a statistical significance claim.
+- **Bold:** highest displayed stored value other than the unverified C-MAPSS healthy-mean cells; not a statistical significance claim.
 
 ## Deployable-winner summary (descriptive; picked on test AUROC)
 
-The C-MAPSS cheap set now includes the **post-hoc / exploratory** healthy-mean last-row baseline, along with plain raw-future mean and plain random encoder. The reported winner and best-cheap rows are descriptive and selected/compared on test AUROC; per-method settings (bank, k, N, epoch, score mode, threshold) are validation-selected. C-MAPSS margins are the mean of paired bootstrap differences with their CI; external margins are point differences. IF, autoencoders, the operating-condition residual, and oracle `self` are not counted as cheap (IF-in-cheap sensitivity is noted below). The old random-encoder best-cheap margins are superseded.
+The historical C-MAPSS cheap set includes the **post-hoc, unverified** healthy-mean last-row baseline, along with plain raw-future mean and plain random encoder. The reported winner and best-cheap rows are descriptive and selected/compared on test AUROC; per-method settings (bank, k, N, epoch, score mode, threshold) are validation-selected. C-MAPSS margins against healthy-mean and their CIs are historical aggregates, not independently reproduced evidence; external margins are point differences. IF, autoencoders, the operating-condition residual, and oracle `self` are not counted as cheap (IF-in-cheap sensitivity is noted below).
 
 <!-- BEGIN GENERATED WINNER TABLE -->
 | Dataset | Winner (deployable; descriptive, picked on test AUROC) | AUROC [uncertainty] | Best cheap baseline (AUROC) | Winner - cheap baseline [CI where stored] |
 |---|---|---|---|---|
-| C-MAPSS FD002 | residual 1b_regmean | 0.9235 [fold mean 0.9357+/-0.0044, n=5] | healthy-mean last-row (POST-HOC / exploratory) (0.9266) | -0.0031 [CI -0.0109 to +0.0044] |
-| C-MAPSS FD004 | residual 1b_regmean | 0.9636 [fold mean 0.9646+/-0.0076, n=5] | healthy-mean last-row (POST-HOC / exploratory) (0.9566) | +0.0070 [CI +0.0026 to +0.0116] |
+| C-MAPSS FD002 | residual 1b_regmean | 0.9235 [fold mean 0.9357+/-0.0044, n=5] | healthy-mean last-row (POST-HOC / UNVERIFIED) (0.9266) | -0.0031 [CI -0.0109 to +0.0044] |
+| C-MAPSS FD004 | residual 1b_regmean | 0.9636 [fold mean 0.9646+/-0.0076, n=5] | healthy-mean last-row (POST-HOC / UNVERIFIED) (0.9566) | +0.0070 [CI +0.0026 to +0.0116] |
 | N-CMAPSS DS02-006 | random encoder | 0.9580 [no absolute test CI stored] | random encoder (0.9580) | +0.0000 |
 | XJTU-SY | first-N self-reference | 0.8677 [95% CI 0.7923 to 0.9591] | first-N self-reference (0.8677) | +0.0000 |
 | XJTU-SY-10 | first-N self-reference | 0.7275 [95% CI 0.6300 to 0.8558] | first-N self-reference (0.7275) | +0.0000 |
@@ -77,8 +89,8 @@ Numbers below are regenerated from committed aggregate JSONs (`physics_pooled.js
 - N-CMAPSS residual minus random encoder: -0.0173 (95% CI -0.0250 to -0.0108).
 - C-MAPSS FD002 operating-condition (per-regime) residual minus JEPA: point +0.0766; mean of paired bootstrap differences +0.0776 (95% CI +0.0297 to +0.1292).
 - C-MAPSS FD004 operating-condition (per-regime) residual minus JEPA: point +0.1615; mean of paired bootstrap differences +0.1606 (95% CI +0.1115 to +0.2125).
-- C-MAPSS FD002 residual minus healthy-mean last-row (POST-HOC / exploratory; paired bootstrap mean): -0.0031 (95% CI -0.0109 to 0.0044).
-- C-MAPSS FD004 residual minus healthy-mean last-row (POST-HOC / exploratory; paired bootstrap mean): 0.0070 (95% CI 0.0026 to 0.0116).
+- C-MAPSS FD002 residual minus healthy-mean last-row (POST-HOC / UNVERIFIED; historical paired bootstrap mean): -0.0031 (95% CI -0.0109 to 0.0044).
+- C-MAPSS FD004 residual minus healthy-mean last-row (POST-HOC / UNVERIFIED; historical paired bootstrap mean): 0.0070 (95% CI 0.0026 to 0.0116).
 - External JEPA minus random encoder: XJTU-SY -0.0683 [-0.1569, -0.0246]; battery -0.1825 [-0.2667, -0.0890]; PRONOSTIA-7 0.0242 [-0.0130, 0.0633]; milling -0.1026 [-0.2750, 0.0714].
 - C-MAPSS 5-seed JEPA strict AUROC (best validation-selected mode): FD002 0.7821 +/- 0.0354; FD004 target-kNN5 0.7886 +/- 0.0816. LSTM-AE: FD002 0.4938 +/- 0.0322; FD004 0.4760 +/- 0.0038. Paired t-test p: FD002 0.0002; FD004 0.0010.
 - The table is AUROC only. AUPRC/raw F1/false-alarm/delay details exist for C-MAPSS in `data/processed_fd002/audit2/metrics_extended.json`; external gauntlets store AUROC and pairwise CIs only.
@@ -113,7 +125,7 @@ PRONOSTIA-7 is nested inside PRONOSTIA-full, and XJTU-SY-8 is nested inside XJTU
 - **C-MAPSS FD001–FD004:** engine-level splits; FD001/FD003 70/15/15 engines, FD002 180/40/40, FD004 174/37/38; window counts and split files are in `data/processed_*/metadata.json` / `docs/SPLIT_CHECKSUMS.md`. Context/future window = 80/20 rows, stride 1; windows overlap within a unit/split but splits are engine-disjoint. Train-only feature/condition normalization; validation-only per-method threshold and score-mode selection (`src/data_pipeline.py`, `src/evaluation/eval_ad.py`). Strict clear-mask labels are the canonical headline; relaxed labels are a secondary sensitivity.
 - **N-CMAPSS DS02-006:** 9 units, 3 engine-disjoint folds (test 3 units, validation 1, train remainder), context/future/stride 80/20/200; per-fold RUL thresholds and KMeans/per-regime normalization fit on train units only (`scripts/ncmapss_eval.py`). Single main source: `data/audit2/ncmapss_ds02_006.json`.
 - **External gauntlets:** XJTU-SY-8 (8 units), XJTU-SY-10 (10), PRONOSTIA-7 (7), PRONOSTIA-full (17), battery (34 cells), milling (16 tools); 4–5 unit-disjoint folds; train-only KMeans/PCA/regime statistics and kNN bank (`scripts/gauntlet.py`, `data/external/bank_audit.json`). Labels are the life-fraction proxy described above; the milling adapter's stored `VB` labels are not used by default. Oracle `self` uses full-life early-window selection and is not deployable.
-- **SMD:** 28 machines; per-machine train/test files; 100-cycle windows, stride 50; train-only PCA/KMeans/reference statistics; labels from the provided `test_label`/interpretation files (`scripts/audit2_smd.py`, `data/processed/audit2/smd.json`). No validation threshold or CI; adapter/sanity tests stored in the JSON.
+- **SMD:** 28 machines; per-machine train/test files; 100-cycle windows, stride 50; train-only PCA/KMeans/reference statistics; labels from the provided `test_label`/interpretation files (`scripts/audit2_smd.py`, `data/processed/audit2/smd.json`). That historical script associates a window with its **start** label while scoring all points in the window, including later points; its scores are not a no-look-ahead result at the label timestamp. No validation threshold or CI; adapter/sanity tests stored in the JSON.
 - **Additional local-only artifacts:** TSB-AD-M and MSL/SMAP metadata exist in the private worktree but are not in the README headline table; synthetic experiments cover 93 configs x 3 seeds (279 runs) and are a generator-bias caution. Raw/processed data and per-window score arrays are intentionally not committed.
 - **Leakage controls checked:** train-only normalization/banks, engine/unit-disjoint folds, validation-only per-method thresholds/selections, and stored controls (`data/processed_fd002/audit2/controls_fd002_fold0.json`). Reported winner and best-cheap labels are descriptive, picked on test AUROC; they are not validation-selected configurations. Historical leakage controls are documented in `docs/INTEGRITY_AUDIT.md`; the main N-CMAPSS source is the corrected train-bank run.
 
@@ -177,7 +189,7 @@ This is **not** a one-command fresh-clone workflow. Download the original datase
 
 - Research/evaluation code only; not a certified maintenance or safety-critical system.
 - External labels are life-fraction proxies, external sample sizes are small, and confidence intervals can be wide; do not generalize these numbers to physical fault onset or factory deployment.
-- The healthy-mean last-row baseline is post-hoc / exploratory; the C-MAPSS residual is not shown to beat every information-matched baseline, and on FD002 the healthy-mean baseline is slightly ahead with an uncertain margin.
+- The historical healthy-mean last-row baseline is post-hoc and unverified; its original scoring implementation and per-window outputs are missing. Do not cite its reported ranking or CI as independently reproduced.
 - The MOMENT adapter is inconclusive; synthetic results carry a generator-bias caveat.
 - No credentials are present; credential-like files are ignored/quarantined outside the repo. Rotate any previously exposed API key.
 - [ ] Owner: fill author/contact/affiliation/ORCID fields.

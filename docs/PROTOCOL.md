@@ -79,3 +79,9 @@ original pre-specified protocol. Reported winner and best-cheap rows are
 descriptive comparisons picked/compared on test AUROC, not validation-selected
 model choices. Per-method settings (bank, k, N, epoch, score mode, threshold)
 remain validation-selected.
+
+The historical healthy-mean last-row generator and per-window outputs have not
+been located, so its aggregate scores and intervals are unverified. The
+future-window mean AUROCs were independently rescored from local raw inputs, but
+their historical bootstrap intervals did not reproduce. See
+`docs/REPRODUCIBILITY_NOTES.md`.

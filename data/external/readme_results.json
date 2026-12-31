@@ -448,7 +448,7 @@
       "artifact": "data/processed_fd002/audit2/infofair_pooled.json + review_recompute.json + cmapss_fold_aucs.json",
       "best_cheap": "healthy_mean_last_row",
       "best_cheap_auroc": 0.9266356869660359,
-      "best_cheap_label": "healthy-mean last-row (POST-HOC / exploratory)",
+      "best_cheap_label": "healthy-mean last-row (POST-HOC / UNVERIFIED)",
       "dataset": "C-MAPSS FD002",
       "margin": -0.003094508040020501,
       "margin_ci": [
@@ -471,7 +471,7 @@
       "artifact": "data/processed_fd002/audit2/infofair_pooled.json + review_recompute.json + cmapss_fold_aucs.json",
       "best_cheap": "healthy_mean_last_row",
       "best_cheap_auroc": 0.956551584478976,
-      "best_cheap_label": "healthy-mean last-row (POST-HOC / exploratory)",
+      "best_cheap_label": "healthy-mean last-row (POST-HOC / UNVERIFIED)",
       "dataset": "C-MAPSS FD004",
       "margin": 0.007016056383079036,
       "margin_ci": [
@@ -643,6 +643,7 @@
       "smd": "raw or EDMD"
     },
     "external_label": "gauntlet default uses life-fraction proxy f>0.5, not physical fault onset; --label-mode stored enables stored labels where present",
+    "healthy_mean_reproducibility": "historical healthy-mean last-row AUROCs and intervals are unverified: original scoring implementation and per-window outputs were not located",
     "oracle_self": "excluded from winners and cheap baselines",
     "post_hoc_baselines": "healthy-mean last-row and future-window-mean simple baselines were added after the results were seen (post-hoc / exploratory), not pre-specified",
     "pre_specified_scope": "core evaluation protocol and per-method settings (bank, k, N, epoch, score mode, threshold) are pre-specified or validation-selected; see docs/PROTOCOL.md",

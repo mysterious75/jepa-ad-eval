@@ -27,7 +27,7 @@ there; remaining statements require manual comparison with their correct keys.
 | label sensitivity sentence | v8_bias_fixes.json -> datasets.bearings_xjtu.labels |
 | winner's curse (1a) margins | v8_bias_fixes.json -> datasets.<name>.margins |
 | deployable-baseline meta margins -0.047 [-0.086,-0.008] (non-nested; -0.077 [-0.133,-0.021] incl selfN), 0.001 [-0.067,0.069] all | data/external/review_recompute.json -> meta_deployable.*; old oracle-inclusive -0.105 in v8_bias_fixes.json is historical only |
-| post-hoc C-MAPSS simple baselines: future window mean 0.8652/0.8585, healthy mean last row 0.9266/0.9566, processed last row 0.7164/0.7704, healthy z-score last row 0.9160/0.9444 | data/external/review_recompute.json -> cmapss_baselines.* |
+| post-hoc C-MAPSS simple baselines: future window mean 0.8652/0.8585, healthy mean last row 0.9266/0.9566, processed last row 0.7164/0.7704, healthy z-score last row 0.9160/0.9444 | data/external/review_recompute.json -> cmapss_baselines.*; these are stored aggregates, and the healthy-mean generator and per-window outputs were not located for independent reproduction; see docs/REPRODUCIBILITY_NOTES.md |
 | self-baseline description: oracle 10% reference, not life-fraction score; score is z-distance norm | scripts/gauntlet.py:185-196; f-score AUROC 1.0; self values 0.8141/0.9084/0.8132/0.6198/0.8205 |
 | context R^2 vs margin rho 0.6, p 0.42 | data/external/meta_analysis.json |
 | synthetic 279 runs, self won all, null 0.699, margins by type | data/external/synth_results.json + synth_analysis.json -> mean_margin_by_dtype |
@@ -41,9 +41,9 @@ there; remaining statements require manual comparison with their correct keys.
 | information-matched baselines | data/processed_fd002/audit2/infofair_pooled.json |
 | MOMENT C-MAPSS control 0.485 (val 0.490) | data/external/cmapss_fd002_moment.json |
 | MOMENT FD002 diagnostic: inter-window var mean 0.00123, embed std 0.0085-0.1137 | data/external/v9_moment_diagnostic.json |
-| SIGReg FD002 under the paper 5-fold protocol 0.5219 vs rnd 0.7602, -0.2376 [-0.3014, -0.1734] | data/external/v9_sigreg_fd002_folds.json (+ _scores.npz) |
+| SIGReg FD002 under the paper 5-fold protocol 0.6875 vs rnd 0.7602, -0.0725 [-0.1545, -0.0005] | data/external/v9_sigreg_fd002_folds.json (+ _scores.npz); corrected 2026-12-31 after restoring the validation-selected epoch state (pre-fix artifacts preserved locally outside `data/`) |
 | Superseded historical single-fold SIGReg FD002 0.665 vs rnd 0.597 | data/external/v9_sigreg_fd002.json; NOT a paper-facing result, replaced by the five-fold protocol row above |
-| SIGReg-JEPA XJTU-SY 0.705 vs rnd 0.769, -0.073 [-0.175, -0.001] | data/external/v9_sigreg_xjtu.json (+ _scores.npz) |
+| SIGReg-JEPA XJTU-SY 0.7035 vs rnd 0.7688, -0.0746 [-0.1775, -0.0021] | data/external/v9_sigreg_xjtu.json (+ _scores.npz); corrected 2026-12-31, low effective-rank caveat (1.3-1.9) retained |
 | independence of the pipeline (not just stored numbers) | scripts/reimpl_gauntlet.py: a separate numpy implementation reproduces raw/residual/self AUROCs on XJTU-SY and PRONOSTIA exactly |
 
 Known caveats kept in the paper: small n (4-34 units), one seed for JEPA/AE,

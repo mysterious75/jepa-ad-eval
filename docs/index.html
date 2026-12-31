@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="An honest negative and methodological benchmark comparing 1D-JEPA with an operating-condition (per-regime) residual and simple healthy-reference baselines for time-series anomaly detection.">
   <meta name="theme-color" content="#f7f5ef">
-  <title>Healthy average roughly matches residual on C-MAPSS — jepa-ad-eval</title>
+  <title>Time-series anomaly detection benchmark — jepa-ad-eval</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -26,8 +26,8 @@
   <main id="main">
     <section class="hero wrap" id="top">
       <p class="eyebrow">Negative result · methodological benchmark</p>
-      <h1>A healthy per-regime average plus kNN roughly matches our residual detector and beats JEPA on C-MAPSS</h1>
-      <p class="lede">An honest negative / methodological benchmark comparing <strong>1D-JEPA</strong> against an <strong>operating-condition (per-regime) residual</strong> and simple healthy-reference baselines under information-matched, leakage-controlled evaluation. The healthy-mean last-row and future-window-mean baselines were added post-hoc / exploratory.</p>
+      <h1>Time-series anomaly detection: comparing 1D-JEPA and simple baselines</h1>
+      <p class="lede">A methodological benchmark comparing <strong>1D-JEPA</strong> with an <strong>operating-condition (per-regime) residual</strong> and simple baselines. The historical healthy-mean last-row figures are post-hoc and <strong>not independently reproduced</strong>; their original generator and per-window scores were not found.</p>
       <div class="hero-actions">
         <a class="btn primary" href="https://github.com/mysterious75/jepa-ad-eval">View on GitHub</a>
         <a class="btn" href="#reproduce">Reproduce Results</a>
@@ -94,9 +94,9 @@
 
     <section id="benchmark" class="wrap section">
       <div class="section-head">
-        <p class="kicker">Verified benchmark</p>
+        <p class="kicker">Reported benchmark</p>
         <h2>Simple baselines win more often than the learned encoder.</h2>
-        <p class="section-intro">All values below are generated from committed aggregate JSONs (<code>data/external/readme_results.json</code> and checked-in aggregate files); no metric is hand-typed. Bold marks the highest stored AUROC in a row—not a significance claim.</p>
+        <p class="section-intro">Values below are generated from stored aggregate JSONs; matching an aggregate is not the same as independently reproducing it. <strong>† C-MAPSS healthy-mean values and associated intervals are historical and unverified.</strong> Bold marks the highest other displayed value in a row—not a significance claim.</p>
       </div>
       <div class="badge-row">
         <span class="badge verified"><span class="dot"></span>Fresh-clone tests + table check</span>
@@ -105,6 +105,7 @@
 <span class="badge">N-CMAPSS paired CIs</span>
       </div>
 
+      <p class="table-note"><strong>Reproduction caveat:</strong> healthy-mean bars are historical, unverified aggregates. The residual and saved-checkpoint JEPA scores were independently rescored from local raw inputs; JEPA was not retrained in that check.</p>
       <div class="chart-grid" aria-label="C-MAPSS AUROC comparison bars">
         <div class="chart-card"><div class="chart-title"><h3>C-MAPSS FD002</h3><span>strict clear mask</span></div><div class="bar-row"><div class="bar-label">JEPA</div><div class="bar-track" role="img" aria-label="C-MAPSS FD002 JEPA AUROC 0.8469"><div class="bar-fill bar-jepa" style="width: 84.6879%"></div></div><div class="bar-value">0.8469</div></div><div class="bar-row"><div class="bar-label">Operating-condition (per-regime) residual</div><div class="bar-track" role="img" aria-label="C-MAPSS FD002 Operating-condition (per-regime) residual AUROC 0.9235"><div class="bar-fill bar-residual" style="width: 92.3515%"></div></div><div class="bar-value">0.9235</div></div><div class="bar-row"><div class="bar-label">Healthy-mean last-row (POST-HOC / exploratory)</div><div class="bar-track" role="img" aria-label="C-MAPSS FD002 Healthy-mean last-row (POST-HOC / exploratory) AUROC 0.9266"><div class="bar-fill bar-healthy" style="width: 92.6636%"></div></div><div class="bar-value">0.9266</div></div><div class="bar-row"><div class="bar-label">Random encoder (plain)</div><div class="bar-track" role="img" aria-label="C-MAPSS FD002 Random encoder (plain) AUROC 0.7601"><div class="bar-fill bar-random" style="width: 76.0076%"></div></div><div class="bar-value">0.7601</div></div></div><div class="chart-card"><div class="chart-title"><h3>C-MAPSS FD004</h3><span>strict clear mask</span></div><div class="bar-row"><div class="bar-label">JEPA</div><div class="bar-track" role="img" aria-label="C-MAPSS FD004 JEPA AUROC 0.8021"><div class="bar-fill bar-jepa" style="width: 80.2122%"></div></div><div class="bar-value">0.8021</div></div><div class="bar-row"><div class="bar-label">Operating-condition (per-regime) residual</div><div class="bar-track" role="img" aria-label="C-MAPSS FD004 Operating-condition (per-regime) residual AUROC 0.9636"><div class="bar-fill bar-residual" style="width: 96.3614%"></div></div><div class="bar-value">0.9636</div></div><div class="bar-row"><div class="bar-label">Healthy-mean last-row (POST-HOC / exploratory)</div><div class="bar-track" role="img" aria-label="C-MAPSS FD004 Healthy-mean last-row (POST-HOC / exploratory) AUROC 0.9566"><div class="bar-fill bar-healthy" style="width: 95.6552%"></div></div><div class="bar-value">0.9566</div></div><div class="bar-row"><div class="bar-label">Random encoder (plain)</div><div class="bar-track" role="img" aria-label="C-MAPSS FD004 Random encoder (plain) AUROC 0.8354"><div class="bar-fill bar-random" style="width: 83.5410%"></div></div><div class="bar-value">0.8354</div></div></div>
       </div>
@@ -118,8 +119,8 @@
           <table>
             <thead><tr><th>Dataset</th><th class="num">JEPA</th><th class="num">Operating-condition (per-regime) residual</th><th class="num">Random encoder</th><th class="num">Healthy-mean / selfN</th><th class="num">Isolation Forest</th><th class="num">LSTM-AE</th></tr></thead>
             <tbody>
-              <tr><td class="dataset" data-label="Dataset">C-MAPSS FD002 <span class="tag">strict</span></td><td class="num" data-label="JEPA">0.8469</td><td class="num" data-label="Operating-condition (per-regime) residual">0.9235</td><td class="num" data-label="Random encoder">0.7601</td><td class="num best" data-label="Healthy-mean / selfN">0.9266</td><td class="num" data-label="Isolation Forest">0.5138</td><td class="num" data-label="LSTM-AE">0.4938</td></tr>
-<tr><td class="dataset" data-label="Dataset">C-MAPSS FD004 <span class="tag">strict</span></td><td class="num" data-label="JEPA">0.8021</td><td class="num best" data-label="Operating-condition (per-regime) residual">0.9636</td><td class="num" data-label="Random encoder">0.8354</td><td class="num" data-label="Healthy-mean / selfN">0.9566</td><td class="num" data-label="Isolation Forest">0.5115</td><td class="num" data-label="LSTM-AE">0.4760</td></tr>
+              <tr><td class="dataset" data-label="Dataset">C-MAPSS FD002 <span class="tag">strict</span></td><td class="num" data-label="JEPA">0.8469</td><td class="num best" data-label="Operating-condition (per-regime) residual">0.9235</td><td class="num" data-label="Random encoder">0.7601</td><td class="num" data-label="Healthy-mean / selfN">0.9266†</td><td class="num" data-label="Isolation Forest">0.5138</td><td class="num" data-label="LSTM-AE">0.4938</td></tr>
+<tr><td class="dataset" data-label="Dataset">C-MAPSS FD004 <span class="tag">strict</span></td><td class="num" data-label="JEPA">0.8021</td><td class="num best" data-label="Operating-condition (per-regime) residual">0.9636</td><td class="num" data-label="Random encoder">0.8354</td><td class="num" data-label="Healthy-mean / selfN">0.9566†</td><td class="num" data-label="Isolation Forest">0.5115</td><td class="num" data-label="LSTM-AE">0.4760</td></tr>
 <tr><td class="dataset" data-label="Dataset">N-CMAPSS DS02-006 <span class="tag">RUL</span></td><td class="num na" data-label="JEPA">n/a</td><td class="num" data-label="Operating-condition (per-regime) residual">0.9411</td><td class="num best" data-label="Random encoder">0.9580</td><td class="num na" data-label="Healthy-mean / selfN">n/a</td><td class="num na" data-label="Isolation Forest">n/a</td><td class="num na" data-label="LSTM-AE">n/a</td></tr>
 <tr><td class="dataset" data-label="Dataset">XJTU-SY <span class="tag">proxy</span></td><td class="num" data-label="JEPA">0.7004</td><td class="num" data-label="Operating-condition (per-regime) residual">0.6975</td><td class="num" data-label="Random encoder">0.7688</td><td class="num best" data-label="Healthy-mean / selfN">0.8677</td><td class="num" data-label="Isolation Forest">0.7018</td><td class="num" data-label="LSTM-AE">0.6339</td></tr>
 <tr><td class="dataset" data-label="Dataset">XJTU-SY-10 <span class="tag">proxy</span></td><td class="num na" data-label="JEPA">n/a</td><td class="num" data-label="Operating-condition (per-regime) residual">0.7009</td><td class="num" data-label="Random encoder">0.7197</td><td class="num best" data-label="Healthy-mean / selfN">0.7275</td><td class="num" data-label="Isolation Forest">0.5939</td><td class="num" data-label="LSTM-AE">0.7200</td></tr>
@@ -135,15 +136,15 @@
           <li><strong>C-MAPSS labels:</strong> strict clear mask (anomaly RUL&lt;60; healthy RUL&gt;125; ambiguous excluded)</li>
           <li><strong>N-CMAPSS labels:</strong> per-fold RUL&lt;min(60,0.25*max train RUL); train-only thresholds</li>
           <li><strong>External gauntlets:</strong> life-fraction proxy f&gt;0.5 (not physical fault onset)</li>
-          <li><strong>SMD labels:</strong> provided test_label; 100-cycle windows, stride 50</li>
+          <li><strong>SMD labels:</strong> historical 100-cycle scores use the window-start label and later points within the window; they are not no-look-ahead scores at that start timestamp.</li>
         </ul>
-        <p class="table-note">n/a means no stored value for that protocol, not a zero. JEPA C-MAPSS is the <code>infofair</code> fold artifact; separate five-seed fair values appear in the paired-evidence cards. The C-MAPSS random encoder is the <strong>plain</strong> (<code>rndenc__plain</code>) variant used in the paper; external random is gauntlet <code>rnd</code>. Healthy-mean last-row and future-window-mean baselines were added post-hoc / exploratory. JEPA external is a one-seed, five-epoch adapter run; other external columns are gauntlet methods. LSTM-AE external is the lightweight gauntlet autoencoder. Oracle <code>self</code> is excluded from winners and cheap baselines. Reported winner/best-cheap cells are descriptive and picked on test AUROC; per-method bank, k, N, epoch, score mode and threshold are validation-selected.</p>
+        <p class="table-note">n/a means no stored value for that protocol, not a zero. JEPA C-MAPSS is the <code>infofair</code> fold artifact; separate five-seed fair values appear in the paired-evidence cards. The C-MAPSS random encoder is the <strong>plain</strong> (<code>rndenc__plain</code>) variant used in the paper; external random is gauntlet <code>rnd</code>. Healthy-mean last-row and future-window-mean baselines were added post-hoc / exploratory; the C-MAPSS healthy-mean generator and per-window scores were not found, so † values are unverified. JEPA external is a one-seed, five-epoch adapter run; other external columns are gauntlet methods. LSTM-AE external is the lightweight gauntlet autoencoder. Oracle <code>self</code> is excluded from winners and cheap baselines. Reported winner/best-cheap cells are descriptive and picked on test AUROC; per-method bank, k, N, epoch, score mode and threshold are validation-selected.</p>
       </div>
 
       <div class="table-card table-winner">
         <div class="table-heading">
           <h3>Deployable-winner uncertainty summary</h3>
-          <p>Descriptive, picked on test AUROC · post-hoc healthy-mean included in C-MAPSS cheap set</p>
+          <p>Descriptive, picked on test AUROC · C-MAPSS cheap set includes the unverified historical healthy-mean baseline</p>
         </div>
         <div class="table-scroll">
           <table>
@@ -218,7 +219,7 @@
         <article class="takeaway-card">
           <p class="card-kicker">Why simple baselines won</p>
           <h3>The deflation is the finding.</h3>
-          <p>The residual’s C-MAPSS edge over the post-hoc healthy-mean last-row baseline is small or uncertain, and the corrected non-nested meta margins are negative or indistinguishable from zero outside C-MAPSS.</p>
+          <p>The C-MAPSS healthy-mean comparison is unverified: only its historical aggregate was found. Outside C-MAPSS, the corrected non-nested meta margins are negative or indistinguishable from zero.</p>
           <div class="metric-list">
             <div class="metric-row"><span class="metric-label">Non-C-MAPSS · selfN excluded</span><span class="metric-value neg">-0.0467 [-0.0858, -0.0077] · k=5 · I²=78.4%</span></div><div class="metric-row"><span class="metric-label">Non-C-MAPSS · selfN included</span><span class="metric-value neg">-0.0767 [-0.1327, -0.0207] · k=5 · I²=90.6%</span></div><div class="metric-row"><span class="metric-label">All datasets · selfN excluded</span><span class="metric-value">+0.0008 [-0.0671, 0.0686] · k=7 · I²=97.0%</span></div><div class="metric-row"><span class="metric-label">All datasets · selfN included</span><span class="metric-value neg">-0.0143 [-0.0858, 0.0572] · k=7 · I²=97.4%</span></div>
           </div>
@@ -226,9 +227,15 @@
         <article class="takeaway-card">
           <p class="card-kicker">Dataset &amp; label caveats</p>
           <h3>Proxy labels are not fault onset.</h3>
-          <p>C-MAPSS uses the strict clear mask; external gauntlets use life-fraction <code>f &gt; 0.5</code> rather than physical failure onset. Milling stores <code>VB</code> labels in the adapter, but the historical gauntlet default ignores them; <code>--label-mode stored</code> runs the stored-label ablation where available. Healthy-mean last-row and future-window-mean baselines are post-hoc / exploratory, not pre-specified.</p>
+          <p>C-MAPSS uses the strict clear mask; external gauntlets use life-fraction <code>f &gt; 0.5</code> rather than physical failure onset. Milling stores <code>VB</code> labels in the adapter, but the historical gauntlet default ignores them; <code>--label-mode stored</code> runs the stored-label ablation where available. Healthy-mean last-row and future-window-mean baselines are post-hoc; the historical healthy-mean values are also unverified.</p>
           <p>N-CMAPSS DS02-006 has 9 units and 3 folds; its single source of truth is <code>data/audit2/ncmapss_ds02_006.json</code>. PRONOSTIA-7 is nested inside PRONOSTIA-full; XJTU-SY is nested inside XJTU-SY-10.</p>
           <p><a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/DATA_TERMS_AUDIT.md">Dataset terms audit</a> · <a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/REVIEW_CROSSCHECK.md">Review cross-check</a></p>
+        </article>
+        <article class="takeaway-card">
+          <p class="card-kicker">Exploratory prototype</p>
+          <h3>TemporalGuard examines alert reliability.</h3>
+          <p>A CPU-friendly sensor-level and one-step residual prototype marks missing readings as unknown. On 28 SMD machine streams, its mean point AUROC was 0.8195, but its difference from a past-pair kNN baseline was not clearly distinguishable from zero, early-warning performance was weak, and false alarms varied widely.</p>
+          <p><a href="https://github.com/mysterious75/jepa-ad-eval/blob/main/docs/TEMPORAL_GUARD_REPORT.md">Research report and reproducibility steps</a></p>
         </article>
       </div>
     </section>

@@ -1,3 +1,30 @@
+## V9.3 correction (2026-12-31): SIGReg validation-state bug
+
+- **Bug:** `scripts/v9_sigreg.py` did not restore the model state at the
+  validation-selected epoch. `fit_split` held a live model reference (later
+  epochs mutated it), and `run_fd002_folds` scored the test split with the final
+  lambda/epoch model instead of the selected model. The earlier FD002/XJTU-SY
+  SIGReg numbers (FD002 0.5219, XJTU-SY 0.7054) and the conclusions attached to
+  them are superseded by this correction.
+- **Fix:** both paths now snapshot and restore the validation-selected state
+  before reference/test embeddings. Regression tests are in
+  `tests/test_v9_sigreg.py`; pre-fix artifacts are preserved locally under
+  `reports/local/sigreg_pre_fix/` (ignored, not public).
+- **Corrected FD002 folds:** SIGReg 0.6875 vs random 0.7602; paired mean
+  difference -0.0725 (95% CI -0.1545 to -0.0005), 0.024 positive (B=2000);
+  selected lambda 0.1 and epoch 0 on all folds; effective rank 23.75-26.77,
+  min per-dimension variance 0.0437-0.1512, gate passed on all 5 folds.
+- **Corrected XJTU-SY:** SIGReg 0.7035 vs random 0.7688; paired mean difference
+  -0.0746 (95% CI -0.1775 to -0.0021), 0.02 positive; selected lambda 0.05 and
+  epoch 0 on all folds; effective rank 1.30-1.90, low (gate passed), so this
+  dataset should be read as weak evidence.
+- **Conclusion:** under the pre-registered rule SIGReg still loses to the random
+  encoder on both datasets, so the negative result survives; the numbers and the
+  "genuine refutation" wording are corrected, and this is not a general verdict
+  on SIGReg. Current claims register row 37 and `docs/PAPER_PROOF.md` point to
+  the corrected artifacts. The V9.1/V9.2 sections below remain as historical
+  records with their pre-fix numbers.
+
 ## V9.2 consistency (2026-12-23)
 
 ### A1 - SIGReg labelled by the same rule as MOMENT

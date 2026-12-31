@@ -1,5 +1,12 @@
 ﻿# Release report (Stages 1–8, 2026-12-24)
 
+**Subsequent reproducibility update (2026-12-31):** the post-hoc healthy-mean
+last-row scores and intervals quoted below have not been independently
+reproduced, because their original generator and per-window outputs were not
+found. The historical SMD window score also uses later observations relative
+to its window-start label. See `docs/REPRODUCIBILITY_NOTES.md`. Later SIGReg
+model-selection corrections are in `docs/V9_REPORT.md`.
+
 ## Correction after adversarial cross-check (2026-12-27)
 The earlier "464/464 numbers traced" wording meant a decimal token existed
 somewhere in JSON, NOT that the right artifact/key justified the paper claim.

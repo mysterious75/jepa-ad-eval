@@ -1,5 +1,11 @@
 """D2: SMD (ServerMachineDataset) as a second domain without named settings.
 
+Historical retrospective protocol: each 100-point window is scored using all
+its observations but paired with its start-point label. Consequently its score
+uses later observations relative to that label and is not available at the
+window-start timestamp. See docs/REPRODUCIBILITY_NOTES.md and
+scripts/temporal_guard_smd.py for a point-aligned exploratory evaluation.
+
 Generic context discovery: KMeans(6) on the first 3 PCs of train-window means.
 Conditional residual = sensor minus healthy-train per-regime mean; bank 500, k 5.
 Adapter unit tests gate every number. Design fixed in docs/AUDIT2_PREREG.md.
@@ -71,7 +77,7 @@ def main():
         s_res = knn_score(res_tr[bank_idx], res_te)
         bank_raw = rng.choice(len(wtr), min(BANK, len(wtr)), replace=False)
         s_raw = knn_score(wtr[bank_raw], wte)
-        # EDMD on the raw windows (ridge one-step operator, causal score)
+        # Historical same-row linear transform, not a one-step-ahead forecast.
         X = tr[1:].copy()
         Xp = tr[:-1].copy()
         A = np.linalg.solve(Xp.T @ Xp + 1.0 * np.eye(tr.shape[1]), Xp.T @ X)
