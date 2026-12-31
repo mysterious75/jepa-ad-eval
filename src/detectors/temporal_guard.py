@@ -72,6 +72,10 @@ class TemporalGuard:
         self.threshold_quantile = float(threshold_quantile)
         self._fitted = False
 
+    def _transform(self, observations: np.ndarray) -> np.ndarray:
+        """Map raw observations to the space where components are computed."""
+        return (observations - self.center_) / self.scale_
+
     def fit(self, reference: np.ndarray, calibration: np.ndarray) -> "TemporalGuard":
         """Fit on one sequence and calibrate on a separate, later sequence."""
         reference = _array_2d(reference, "reference", min_rows=3)
@@ -84,8 +88,11 @@ class TemporalGuard:
         self._fitted = False
         self.n_features_ = reference.shape[1]
         self.center_, self.scale_ = _center_scale(reference)
-        z = (reference - self.center_) / self.scale_
-        previous, current = z[:-1], z[1:]
+        z = self._transform(reference)
+        pairs = np.isfinite(z[1:]).all(axis=1) & np.isfinite(z[:-1]).all(axis=1)
+        previous, current = z[:-1][pairs], z[1:][pairs]
+        if len(previous) < 2:
+            raise ValueError("reference has too few usable consecutive observations")
         design = np.column_stack((previous, np.ones(len(previous))))
         gram = design.T @ design / len(design)
         penalty = np.eye(design.shape[1]) * self.ridge
@@ -120,9 +127,10 @@ class TemporalGuard:
 
     def _raw_scores(self, observations: np.ndarray) -> dict[str, np.ndarray]:
         n = len(observations)
+        transformed = self._transform(observations)
         available = np.zeros(n, dtype=bool)
         if n > 1:
-            finite = np.isfinite(observations).all(axis=1)
+            finite = np.isfinite(transformed).all(axis=1)
             available[1:] = finite[1:] & finite[:-1]
         indices = np.flatnonzero(available)
         output = {
@@ -136,8 +144,8 @@ class TemporalGuard:
         if not len(indices):
             return output
 
-        previous = (observations[indices - 1] - self.center_) / self.scale_
-        current = (observations[indices] - self.center_) / self.scale_
+        previous = transformed[indices - 1]
+        current = transformed[indices]
         design = np.column_stack((previous, np.ones(len(previous))))
         level_sensor = np.abs(current)
         change_sensor = np.abs((current - previous - self.change_center_) / self.change_scale_)

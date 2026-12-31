@@ -48,6 +48,36 @@ def test_csv_workflow_produces_alert_unknown_and_never_overwrites(tmp_path: Path
     assert output_path.read_bytes() == before
 
 
+def test_csv_commissioning_reports_warmup_unknown_and_detects_spike(tmp_path: Path) -> None:
+    import json
+
+    rng = np.random.default_rng(7)
+    reference = rng.normal(size=(400, 2))
+    calibration = rng.normal(size=(200, 2))
+    current = rng.normal(size=(300, 2))
+    current[250, 0] = 50
+    ref_path, cal_path = tmp_path / "ref.csv", tmp_path / "cal.csv"
+    input_path, output_path = tmp_path / "sensor.csv", tmp_path / "output.csv"
+    for path, array in ((ref_path, reference), (cal_path, calibration), (input_path, current)):
+        _write_csv(path, array, ("temperature", "vibration"))
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "--reference", str(ref_path), "--calibration",
+         str(cal_path), "--input", str(input_path), "--output", str(output_path), "--header",
+         "--commission-points", "50"],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    summary = json.loads(result.stdout)
+    assert summary["threshold_source"] == "input_commission"
+    assert summary["commission_points"] == 50
+    assert summary["threshold"] is not None
+    with output_path.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    assert rows[0]["status"] == rows[50]["status"] == "unknown"
+    assert rows[51]["status"] != "unknown"
+    assert rows[250]["status"] == "alert"
+
+
 def test_csv_workflow_rejects_reordered_sensor_headers(tmp_path: Path) -> None:
     data = np.arange(40, dtype=float).reshape(20, 2)
     ref_path, cal_path = tmp_path / "ref.csv", tmp_path / "cal.csv"

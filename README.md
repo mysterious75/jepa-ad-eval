@@ -25,6 +25,8 @@ In the stored C-MAPSS comparison, the operating-condition residual outperforms t
 
 `src/detectors/temporal_guard.py` combines sensor-level and one-step prediction residuals, calibrates on held-out reference data, and marks missing sensor input as `unknown`. It is a lightweight research prototype, not a JEPA model or a production early-warning system. Run `python scripts/temporal_guard_demo.py` for a synthetic example; [the research report](docs/TEMPORAL_GUARD_REPORT.md) describes real-data comparisons, false alarms and limitations.
 
+An exploratory [SKAB comparison](docs/SKAB_GUARDED_RESULTS.md) also tests fixed, IBM W1 scalar-score, and guarded thresholds. The guarded policy made no updates and frequently returned `unknown`; none of the three established a satisfactory alert/detection tradeoff. A diagnosed follow-up commissioned the threshold from each run's first 200 available points (assuming they are normal) via `--commission-points` in the CSV tool, reaching 5–8 label-zero alerts per 1,000 points with 44–53% anomaly-point recall on the same single-testbed runs; see the results document for limits.
+
 For your own numeric sensor CSVs, supply three chronologically ordered files with the same sensor columns: an earlier reference, a later calibration period, and the new data to score. Use `--header` when all three contain the same sensor-name header. The output path must be new.
 
 ```bash

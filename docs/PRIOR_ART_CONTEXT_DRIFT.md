@@ -58,6 +58,44 @@ well-defined method or evidence and a broader prior-art search.
   inflate time-series anomaly results; report pointwise and event metrics
   without using test-label-selected thresholds as the operational result.
 
+### Follow-up dataset-source check after SKAB
+
+This is a documentation check only; no additional benchmark data were
+downloaded or evaluated.
+
+- **[MIMII DUE](https://zenodo.org/records/4740355):** the authors describe
+  source and shifted target conditions independently of the normal/anomaly
+  label. Their [paper](https://arxiv.org/abs/2105.02702) reports at least 1,000
+  normal source training clips and three normal target training clips per
+  section, with normal and faulty source/target test clips in the development
+  sections. Most sections roughly correspond to one product, but the paper
+  identifies exceptions; section IDs alone do not prove physical independence.
+  The publisher's dataset license is **CC BY-NC-SA 4.0**. A single development
+  valve archive is approximately 1.07 GB compressed.
+- **[DCASE 2022 Task 2 development data](https://zenodo.org/records/6355122):**
+  its [task description](https://dcase.community/challenge2022/task-unsupervised-anomalous-sound-detection-for-machine-condition-monitoring)
+  describes normal/anomaly and source/target labels plus condition attributes
+  for development clips. Per section, it lists 990 normal source and ten normal
+  target training clips, and 100 normal plus 100 anomaly test clips. The source
+  describes deliberately induced faults and mixed environmental noise. A section
+  represents a shift scenario; it should not automatically be treated as an
+  independent physical machine. The separate official evaluation test set is
+  described as not supplying normal/anomaly or domain labels.
+  **License discrepancy:** the Zenodo record's structured license field says
+  `CC-BY-4.0`, while its description states `CC BY-NC-SA 4.0`. Treat use and
+  redistribution rights as unresolved until clarified with the publisher; do
+  not silently choose the permissive field. The development bearing archive is
+  approximately 772 MB compressed.
+
+Both candidates are **10-second audio clips**, not a continuous multivariate
+sensor stream. They can test static false-alert and detection rates by labelled
+domain, but their documented clip names alone do not establish chronology for
+online adaptation, event delay, or a physical-machine-held-out claim. If either
+is used, first audit split/recording provenance and noise mixing, keep test
+labels out of scoring, and document whether the few target-domain training
+clips are used. A source-only experiment would be a separate protocol, not
+automatically comparable to the authors' reported baseline.
+
 ## What this changes for our project
 
 - Our existing `src/detectors/residual.py` already conditions on operating
@@ -112,6 +150,12 @@ far fewer anomalous points. Whether online adaptation, the different threshold
 and calibration window, or another factor caused that gap remains untested.
 This is **not** evidence that the published W1-ACAS fails generally; the
 official forecast pipeline and multivariate aggregation were not reproduced.
+
+A subsequent matched-calibration SKAB comparison, still using only IBM's
+scalar-score component, is reported in [SKAB_GUARDED_RESULTS.md](SKAB_GUARDED_RESULTS.md).
+The guarded prototype made no updates and returned many unknowns; W1 had low
+anomalous-point recall. The experiment does not establish a general conclusion
+about the published methods or harmless operating shifts.
 
 ## Recommended next research sequence
 

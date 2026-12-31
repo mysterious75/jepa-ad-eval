@@ -3,6 +3,11 @@
 Each file must contain numeric sensor columns in the same order. With --header,
 the column names must match exactly. Blank or non-finite input readings are
 reported as unknown; reference and calibration readings must be finite.
+
+With --commission-points N, the first N available input points are assumed
+normal and used to set the alert threshold for that run (reported unknown);
+this helps when the run starts in a different operating regime than the
+reference. Only use it when the start of the input really is normal.
 """
 from __future__ import annotations
 
@@ -18,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.detectors.commissioned_guard import CommissionedGuard  # noqa: E402
 from src.detectors.temporal_guard import TemporalGuard  # noqa: E402
 
 
@@ -49,16 +55,29 @@ def _spreadsheet_safe(text: str) -> str:
     return "'" + text if text.lstrip().startswith(("=", "+", "-", "@")) else text
 
 
-def run(reference: Path, calibration: Path, input_path: Path, output: Path, header: bool) -> dict:
+def run(
+    reference: Path, calibration: Path, input_path: Path, output: Path, header: bool,
+    commission_points: int = 0,
+) -> dict:
     if output.exists():
         raise FileExistsError(f"Refusing to overwrite {output}")
+    if not isinstance(commission_points, int) or commission_points < 0:
+        raise ValueError("commission_points must be a non-negative integer")
     train, train_names = read_sensor_csv(reference, header)
     cal, cal_names = read_sensor_csv(calibration, header)
     observations, input_names = read_sensor_csv(input_path, header)
     if train_names != cal_names or train_names != input_names:
         raise ValueError("sensor column headers/order must match across all three CSVs")
     guard = TemporalGuard().fit(train, cal)
-    result = guard.score(observations)
+    if commission_points > 0:
+        commissioned = CommissionedGuard(guard, commission_points=commission_points)
+        result = commissioned.score(observations)
+        threshold_value = commissioned.last_threshold_
+        threshold_source = "input_commission"
+    else:
+        result = guard.score(observations)
+        threshold_value = float(guard.thresholds_["fusion"])
+        threshold_source = "calibration"
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
@@ -74,7 +93,9 @@ def run(reference: Path, calibration: Path, input_path: Path, output: Path, head
         "normal": int((result.status == "normal").sum()),
         "alert": int((result.status == "alert").sum()),
         "unknown": int((result.status == "unknown").sum()),
-        "threshold": float(guard.thresholds_["fusion"]),
+        "threshold": threshold_value,
+        "threshold_source": threshold_source,
+        "commission_points": commission_points,
         "output": str(output),
     }
 
@@ -86,9 +107,12 @@ def main() -> None:
     parser.add_argument("--input", type=Path, required=True, help="New sensor CSV to score")
     parser.add_argument("--output", type=Path, required=True, help="New output CSV (must not already exist)")
     parser.add_argument("--header", action="store_true", help="All three files have matching sensor-name headers")
+    parser.add_argument("--commission-points", type=int, default=0,
+                        help="Assume the first N available input points are normal and commission the threshold from them (0 = use calibration threshold)")
     args = parser.parse_args()
     try:
-        summary = run(args.reference, args.calibration, args.input, args.output, args.header)
+        summary = run(args.reference, args.calibration, args.input, args.output, args.header,
+                      commission_points=args.commission_points)
     except (ValueError, FileNotFoundError, FileExistsError) as exc:
         parser.error(str(exc))
     print(json.dumps(summary, indent=2))
